@@ -63,6 +63,7 @@ export default function LandConverterView() {
   const [detectedPoints, setDetectedPoints] = useState(SAMPLE_POLYGON_POINTS);
   const [showPoints, setShowPoints] = useState(true);
   const [showLengths, setShowLengths] = useState(true);
+  const [roundTo05, setRoundTo05] = useState(true);
   const [hoveredPointIdx, setHoveredPointIdx] = useState(null);
   const [draggingIdx, setDraggingIdx] = useState(null);
   const [isDetecting, setIsDetecting] = useState(false);
@@ -85,7 +86,16 @@ export default function LandConverterView() {
 
   // คำนวณความยาวแต่ละด้านในหน่วยเมตร
   const sidesInfo = useMemo(() => {
-    if (!detectedPoints || detectedPoints.length < 2) return { sides: [], totalPerimeter: 0 };
+    if (!detectedPoints || detectedPoints.length < 2) {
+      return { sides: [], totalPerimeter: 0, totalPerimeterText: '0.00' };
+    }
+    const formatDistance = (val) => {
+      const rounded = roundTo05
+        ? Math.round(val * 20) / 20
+        : Math.round(val * 100) / 100;
+      return parseFloat(rounded.toFixed(2));
+    };
+
     let totalPerimeter = 0;
     const sides = [];
     const isClosed = detectedPoints.length >= 3;
@@ -95,16 +105,23 @@ export default function LandConverterView() {
       const j = (i + 1) % detectedPoints.length;
       const dx = (detectedPoints[j].x - detectedPoints[i].x) * scaleFactor;
       const dy = (detectedPoints[j].y - detectedPoints[i].y) * scaleFactor;
-      const length = Math.hypot(dx, dy);
+      const rawLength = Math.hypot(dx, dy);
+      const length = formatDistance(rawLength);
       totalPerimeter += length;
       sides.push({
         from: i + 1,
         to: j + 1,
-        length: parseFloat(length.toFixed(2))
+        length,
+        lengthText: length.toFixed(2)
       });
     }
-    return { sides, totalPerimeter: parseFloat(totalPerimeter.toFixed(2)) };
-  }, [detectedPoints, scaleFactor]);
+    const finalPerimeter = formatDistance(totalPerimeter);
+    return {
+      sides,
+      totalPerimeter: finalPerimeter,
+      totalPerimeterText: finalPerimeter.toFixed(2)
+    };
+  }, [detectedPoints, scaleFactor, roundTo05]);
 
   // วาด Canvas เมื่อรูปและจุดเปลี่ยน
   useEffect(() => {
@@ -184,9 +201,9 @@ export default function LandConverterView() {
                 ctx.font = 'bold 11px sans-serif';
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 3;
-                ctx.strokeText(`${side.length} ม.`, midX + 5, midY - 5);
+                ctx.strokeText(`${side.lengthText} ม.`, midX + 5, midY - 5);
                 ctx.fillStyle = '#0f172a';
-                ctx.fillText(`${side.length} ม.`, midX + 5, midY - 5);
+                ctx.fillText(`${side.lengthText} ม.`, midX + 5, midY - 5);
                 ctx.restore();
               }
             }
@@ -907,7 +924,7 @@ export default function LandConverterView() {
             <div className="glass-panel p-3.5 rounded-xl border border-slate-200/60">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">ความยาวรอบรูป (Perimeter)</span>
               <span className="text-base font-bold text-slate-800 mt-0.5 block">
-                {sidesInfo.totalPerimeter > 0 ? `${sidesInfo.totalPerimeter} ม.` : '-'}
+                {sidesInfo.totalPerimeter > 0 ? `${sidesInfo.totalPerimeterText} ม.` : '-'}
               </span>
               <span className="text-[11px] text-slate-400 block">
                 {detectedPoints.length >= 3 ? `รวม ${detectedPoints.length} ด้าน` : 'รอปักจุดยอด (อย่างน้อย 3 จุด)'}
@@ -972,6 +989,15 @@ export default function LandConverterView() {
                       className="rounded text-gold-500"
                     />
                     <span>แสดงระยะความยาว (ม.)</span>
+                  </label>
+                  <label className="flex items-center gap-1.5 cursor-pointer text-slate-600 select-none">
+                    <input
+                      type="checkbox"
+                      checked={roundTo05}
+                      onChange={(e) => setRoundTo05(e.target.checked)}
+                      className="rounded text-gold-500"
+                    />
+                    <span>ปัดระยะลง .05</span>
                   </label>
                 </div>
               </div>
@@ -1050,7 +1076,7 @@ export default function LandConverterView() {
                           </span>
                         </span>
                         <span className="font-bold font-mono text-slate-900 text-sm">
-                          {side.length} เมตร
+                          {side.lengthText} เมตร
                         </span>
                       </div>
                     ))}
@@ -1062,7 +1088,7 @@ export default function LandConverterView() {
                 <div className="flex justify-between items-center text-xs">
                   <span className="font-semibold text-slate-700">ความยาวรอบรูปทั้งหมด:</span>
                   <span className="font-bold text-emerald-600 font-mono text-sm">
-                    {sidesInfo.totalPerimeter > 0 ? `${sidesInfo.totalPerimeter} ม.` : '-'}
+                    {sidesInfo.totalPerimeter > 0 ? `${sidesInfo.totalPerimeterText} ม.` : '-'}
                   </span>
                 </div>
                 <button

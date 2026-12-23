@@ -289,6 +289,19 @@ const ROOF_COLOR_OPTIONS = [
   },
 ];
 
+const QUICK_MODIFIERS = [
+  { id: 'wet', tag: '+พื้นเปียก', label: 'พื้นเปียกหลังฝน', fullDesc: 'พื้นถนน/ลานเปียกหมาดหลังฝนสะท้อนแสง (+พื้นเปียก)' },
+  { id: 'lights', tag: '+ไฟชัด', label: 'เร่งไฟกิ่ง/เฉลียงชัด', fullDesc: 'เร่งไฟกิ่ง/ไฟเฉลียงและไฟในบ้านเด่นชัด (+ไฟชัด)' },
+  { id: 'car', tag: '+รถ', label: 'เพิ่มรถจอดหน้าบ้าน', fullDesc: 'มีรถจอดในโรงรถโทนสีเรียบ (+รถ)' },
+  { id: 'people', tag: '+คน', label: 'เพิ่มคนพักผ่อน', fullDesc: 'มีคนพักผ่อนในบ้าน/สวน (+คน)' },
+  { id: 'garden', tag: '+สวนสวย', label: 'จัดสวนจัดเต็ม', fullDesc: 'จัดสวนหน้าบ้านจัดเต็ม ไม้ฟอร์มสวย/กรวด/ทางเดิน (+สวนสวย)' },
+  { id: 'fence', tag: '+รั้วโมเดิร์น', label: 'เติมรั้วโมเดิร์น', fullDesc: 'เติมรั้วและประตูรั้วโมเดิร์นเข้าชุดตัวบ้าน (+รั้วโมเดิร์น)' },
+  { id: 'coffee', tag: '+มุมกาแฟ', label: 'มุมจิบกาแฟเฉลียง', fullDesc: 'จัดชุดโต๊ะเก้าอี้มุมจิบกาแฟบนเฉลียง/สวน (+มุมกาแฟ)' },
+  { id: 'pool', tag: '+สระว่ายน้ำ', label: 'เพิ่มสระว่ายน้ำ', fullDesc: 'เพิ่มสระว่ายน้ำสไตล์พูลวิลล่าพร้อมเก้าอี้ริมสระ (+สระว่ายน้ำ)' },
+  { id: 'pet', tag: '+สัตว์เลี้ยง', label: 'เพิ่มน้องหมา/แมว', fullDesc: 'เพิ่มน้องหมา/แมวนอนเล่นบนสนามหญ้า (+สัตว์เลี้ยง)' },
+  { id: 'nowires', tag: '+ไร้สายไฟ', label: 'ย้ำไร้เสา/สายไฟ', fullDesc: 'พื้นที่รอบบ้านสะอาดตา ไร้เสาและสายไฟ 100% (+ไร้สายไฟ)' },
+];
+
 export default function RenderToneView() {
   const [selectedId, setSelectedId] = useState('mist');
   const [stories, setStories] = useState(1); // 1 = 6 views, 2 = 7 views (adds upper floor cutaway)
@@ -299,11 +312,14 @@ export default function RenderToneView() {
   const [projectFolder, setProjectFolder] = useState('');
   const [houseSpec, setHouseSpec] = useState('');
   const [extraNote, setExtraNote] = useState('');
-  const [includeCar, setIncludeCar] = useState(false);
-  const [includePeople, setIncludePeople] = useState(false);
-  const [includeWetGround, setIncludeWetGround] = useState(false);
-  const [includeBrightLights, setIncludeBrightLights] = useState(false);
+  const [selectedMods, setSelectedMods] = useState([]);
   const [copiedKey, setCopiedKey] = useState('');
+
+  const toggleMod = (id) => {
+    setSelectedMods((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
   const [toast, setToast] = useState('');
   const toastTimerRef = useRef(null);
 
@@ -356,13 +372,12 @@ export default function RenderToneView() {
     }
     if (watermark === 'none') parts.push('ไม่ใส่ลายน้ำ');
     else if (watermark !== 'nitiphan_ud') parts.push(`ลายน้ำ ${watermark}`);
-    if (includeWetGround) parts.push('+พื้นเปียก');
-    if (includeBrightLights) parts.push('+ไฟชัด');
-    if (includeCar) parts.push('+รถ');
-    if (includePeople) parts.push('+คน');
+    QUICK_MODIFIERS.forEach((m) => {
+      if (selectedMods.includes(m.id)) parts.push(m.tag);
+    });
     if (extraNote.trim()) parts.push(extraNote.trim());
     return parts.join(' ');
-  }, [selectedTone, projectName, stories, roofProfile, roofColor, selectedRoofProfile, selectedRoofColor, watermark, includeCar, includePeople, includeWetGround, includeBrightLights, extraNote]);
+  }, [selectedTone, projectName, stories, roofProfile, roofColor, selectedRoofProfile, selectedRoofColor, watermark, selectedMods, extraNote]);
 
   // คำสั่งเต็มแบบละเอียด (Full Spec Prompt)
   const fullCommand = useMemo(() => {
@@ -386,13 +401,19 @@ export default function RenderToneView() {
       `ความคมชัด & ขนาด: ล็อก 1920×1080 px (AutoCAD-safe) + AI 4× GPU Supersampling (Real-ESRGAN x4plus)`,
       `พื้นหลังรูปแปลนตัด 3 มิติ (${stories === 2 ? '04 ชั้นล่าง และ 05 ชั้นบน' : '04'}): สนามหญ้าสีเขียวธรรมชาติทั้งหมด + ต้นไม้เล็กน้อยแบบโปร่งตา`,
       `ลายน้ำ: ${wmText}`,
-      `องค์ประกอบเสริม: ${includeWetGround ? 'พื้นเปียกหมาดหลังฝนสะท้อนแสง (+พื้นเปียก)' : 'พื้นแห้งปกติ'} | ${includeBrightLights ? 'เร่งไฟกิ่ง/ไฟเฉลียงเด่นชัด (+ไฟชัด)' : 'แสงไฟตามโทน'} | ${includeCar ? 'มีรถจอดหน้าบ้าน (+รถ)' : 'ไม่มีรถ'} | ${includePeople ? 'มีคนพักผ่อน (+คน)' : 'ไม่มีคน'} | ผ้าม่านโปร่งสีขาวในหน้าต่างทุกบาน`,
+      `องค์ประกอบเสริม: ${
+        selectedMods.length > 0
+          ? QUICK_MODIFIERS.filter((m) => selectedMods.includes(m.id))
+              .map((m) => m.fullDesc)
+              .join(' | ')
+          : 'ไม่มีรถ | ไม่มีคน (เน้นสถาปัตยกรรมคลีน)'
+      } | ผ้าม่านโปร่งสีขาวในหน้าต่างทุกบาน`,
     ];
     if (extraNote.trim()) {
       lines.push(`หมายเหตุเพิ่มเติม: ${extraNote.trim()}`);
     }
     return lines.join('\n');
-  }, [selectedTone, stories, selectedRoofProfile, selectedRoofColor, watermark, projectName, includeCar, includePeople, includeWetGround, includeBrightLights, extraNote]);
+  }, [selectedTone, stories, selectedRoofProfile, selectedRoofColor, watermark, projectName, selectedMods, extraNote]);
 
   const watermarkInfo = useMemo(
     () => WATERMARK_OPTIONS.find((w) => w.id === watermark) || WATERMARK_OPTIONS[0],
@@ -825,51 +846,29 @@ export default function RenderToneView() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setIncludeWetGround((v) => !v)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  includeWetGround
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
-                }`}
-              >
-                {includeWetGround ? '✓ +พื้นเปียก (สะท้อนแสงหลังฝน)' : '+พื้นเปียก'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIncludeBrightLights((v) => !v)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  includeBrightLights
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
-                }`}
-              >
-                {includeBrightLights ? '✓ +ไฟชัด (เร่งไฟกิ่ง/เฉลียง)' : '+ไฟชัด'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIncludeCar((v) => !v)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  includeCar
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
-                }`}
-              >
-                {includeCar ? '✓ +รถ (จอดหน้าบ้าน)' : '+รถ'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIncludePeople((v) => !v)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  includePeople
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
-                }`}
-              >
-                {includePeople ? '✓ +คน (พักผ่อนในบ้าน/สวน)' : '+คน'}
-              </button>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-2">
+                6. ออปชันเสริมบรรยากาศ & พร็อพ (คลิกเลือกพ่วงได้หลายอัน)
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {QUICK_MODIFIERS.map((mod) => {
+                  const active = selectedMods.includes(mod.id);
+                  return (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      onClick={() => toggleMod(mod.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                        active
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      {active ? `✓ ${mod.tag} (${mod.label})` : `${mod.tag} ${mod.label}`}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

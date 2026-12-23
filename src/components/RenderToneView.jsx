@@ -49,7 +49,7 @@ const TONE_PRESETS = [
       'แสงเช้าหมอกบางสบายตา + บริบทอยู่ในโครงการหมู่บ้านจัดสรรเกรดพรีเมียม ถนนโครงการสะอาด ขอบทางเท้า รั้วและบ้านข้างเคียงสไตล์เข้าชุด ไม่มีสายไฟรก',
     bestFor: 'บ้านเดี่ยวโครงการ, บ้านจัดสรรในเมือง',
     lighting: 'เช้า 07:30 น. · ถนนโครงการสะอาด',
-    previewImg: null,
+    previewImg: `${BASE}tone_previews/estate_morning.jpg`,
     gradient: 'from-slate-200 via-stone-100 to-sky-100',
     accentBg: 'bg-slate-100 text-slate-800 border-slate-300',
     badgeClass: 'bg-slate-800 text-white',
@@ -65,7 +65,7 @@ const TONE_PRESETS = [
       'แสงเช้าหมอกบาง + หมู่บ้านจัดสรรพรีเมียมติดธรรมชาติ ด้านหน้าและข้างแปลงเป็นถนนโครงการ รั้วและบ้านข้างเคียงสะอาดตาไม่แออัด รายล้อมด้วยแนวต้นไม้โปร่งสบายตา',
     bestFor: 'โครงการโปร่งไม่แออัด, บ้านชานเมืองร่มรื่น',
     lighting: 'เช้า 07:30 น. · โปร่งไม่แออัด',
-    previewImg: null,
+    previewImg: `${BASE}tone_previews/estate_green.jpg`,
     gradient: 'from-teal-100 via-emerald-50 to-stone-200',
     accentBg: 'bg-teal-50 text-teal-800 border-teal-200',
     badgeClass: 'bg-teal-900 text-teal-200',
@@ -131,9 +131,101 @@ const WATERMARK_OPTIONS = [
   { id: 'none', label: 'ไม่ใส่ลายน้ำ', desc: 'ส่งออกภาพสะอาด 1920×1080 ไม่มีลายน้ำ' },
 ];
 
+const ROOF_PROFILES = [
+  {
+    id: 'auto',
+    label: 'AI แนะนำตามทรงบ้าน',
+    desc: 'เลือกวัสดุมุงจากรูปทรงครอบหลังคาให้สวยที่สุด',
+    promptText: 'ให้ AI เลือกวัสดุมุงหลังคาที่เข้ากับทรงบ้านที่สุดจากครอบหลังคาในโมเดล',
+  },
+  {
+    id: 'cpac_wave',
+    label: 'ซีแพค ลอน (CPAC)',
+    desc: 'กระเบื้องลอนโค้งมาตรฐาน + ครอบสันโค้ง',
+    promptText: 'หลังคากระเบื้องซีแพคลอนโค้ง (CPAC Monier) พร้อมครอบสันโค้งละเอียดคมชัด (เปลี่ยนจากครอบหลังคาเรียบในโมเดล)',
+  },
+  {
+    id: 'cpac_flat',
+    label: 'กระเบื้องเรียบ (Prestige)',
+    desc: 'กระเบื้องแผ่นเรียบ โมเดิร์นหรู ขอบคม',
+    promptText: 'หลังคากระเบื้องคอนกรีตแผ่นเรียบ (SCG Prestige / Neustile) รอยต่อแผ่นและครอบสันเหลี่ยมคมชัด (เปลี่ยนจากครอบหลังคาเรียบในโมเดล)',
+  },
+  {
+    id: 'metalsheet_a',
+    label: 'เมทัลชีท แบบ A (Standing Seam)',
+    desc: 'สันลอนตั้งเรียบหรู สไตล์นอร์ดิก/มูจิ',
+    promptText: 'หลังคาเมทัลชีทแบบ A สันลอนตั้ง Standing Seam เรียบหรูไร้สกรู (เปลี่ยนจากครอบหลังคาเรียบในโมเดล)',
+  },
+  {
+    id: 'metalsheet_b',
+    label: 'เมทัลชีท แบบ B (ลอนมาตรฐาน 760)',
+    desc: 'เมทัลชีท 5 สันลอนมาตรฐาน คมชัด',
+    promptText: 'หลังคาเมทัลชีทแบบ B ลอนมาตรฐาน 760 (5 สันลอน) ร่องลอนคมชัด (เปลี่ยนจากครอบหลังคาเรียบในโมเดล)',
+  },
+  {
+    id: 'shingle',
+    label: 'ชิงเกิ้ลรูฟ (Shingle)',
+    desc: 'แผ่นซ้อนเกล็ด นอร์ดิก/รีสอร์ต/คอตเทจ',
+    promptText: 'หลังคาชิงเกิ้ลรูฟ (Asphalt Shingle) ลายเกล็ดซ้อนมีมิติสไตล์รีสอร์ต/นอร์ดิก (เปลี่ยนจากครอบหลังคาเรียบในโมเดล)',
+  },
+  {
+    id: 'ceramic_excella',
+    label: 'กระเบื้องเซรามิก Excella',
+    desc: 'ผิวเนียนกึ่งเงา พรีเมียมคลาสสิก',
+    promptText: 'หลังคากระเบื้องเซรามิกผิวเนียนกึ่งเงา (SCG Excella) หรูหรา คมชัด (เปลี่ยนจากครอบหลังคาเรียบในโมเดล)',
+  },
+];
+
+const ROOF_COLOR_OPTIONS = [
+  {
+    id: 'auto_tone',
+    label: 'จัดสีหลังคา + เชิงชายตามโทนอัตโนมัติ',
+    swatches: ['#4B5563', '#D6D3D1'],
+    promptText: 'จัดสีหลังคาและสีเชิงชายให้เข้าชุดกลมกลืนกับโทนสีตัวบ้านและบรรยากาศที่เลือกโดยอัตโนมัติ',
+  },
+  {
+    id: 'charcoal_white',
+    label: 'เทาเข้ม/เทาถ่าน + เชิงชายขาว',
+    swatches: ['#3B4046', '#F1F3F5'],
+    promptText: 'หลังคาสีเทาเข้มด้าน (Matte Charcoal Grey) คู่เชิงชายสีขาวสะอาด',
+  },
+  {
+    id: 'charcoal_wood',
+    label: 'เทาถ่าน/ดำด้าน + เชิงชายไม้สัก',
+    swatches: ['#2D3136', '#B57B48'],
+    promptText: 'หลังคาสีเทาถ่าน/ดำด้าน คู่เชิงชายสีไม้สักอบอุ่น',
+  },
+  {
+    id: 'charcoal_dark',
+    label: 'ดำด้าน/เทาเข้ม + เชิงชายดำเข้าชุด',
+    swatches: ['#26292E', '#3A3F47'],
+    promptText: 'หลังคาสีดำด้าน/เทาเข้ม คู่เชิงชายสีดำด้านเข้าชุดโมเดิร์น',
+  },
+  {
+    id: 'midgrey_cream',
+    label: 'เทากลางโมเดิร์น + เชิงชายขาวครีม',
+    swatches: ['#6C757D', '#F5F3EE'],
+    promptText: 'หลังคาสีเทากลางโมเดิร์น (Modern Grey) คู่เชิงชายสีขาวครีม',
+  },
+  {
+    id: 'brown_cream',
+    label: 'น้ำตาลกาแฟ + เชิงชายครีม/ไม้เข้ม',
+    swatches: ['#5C4033', '#E8DFD1'],
+    promptText: 'หลังคาสีน้ำตาลเข้ม/กาแฟ คู่เชิงชายสีครีมอบอุ่น/ไม้เข้ม',
+  },
+  {
+    id: 'terracotta_wood',
+    label: 'ส้มอิฐ/ดินเผา + เชิงชายไม้สัก/ครีม',
+    swatches: ['#A64B32', '#C9925B'],
+    promptText: 'หลังคาสีส้มอิฐ/ดินเผาธรรมชาติ คู่เชิงชายสีไม้สัก/ครีม',
+  },
+];
+
 export default function RenderToneView() {
   const [selectedId, setSelectedId] = useState('mist');
   const [stories, setStories] = useState(1); // 1 = 6 views, 2 = 7 views (adds upper floor cutaway)
+  const [roofProfile, setRoofProfile] = useState('auto');
+  const [roofColor, setRoofColor] = useState('auto_tone');
   const [watermark, setWatermark] = useState('nitiphan_ud');
   const [projectName, setProjectName] = useState('');
   const [projectFolder, setProjectFolder] = useState('');
@@ -156,6 +248,16 @@ export default function RenderToneView() {
     [selectedId]
   );
 
+  const selectedRoofProfile = useMemo(
+    () => ROOF_PROFILES.find((r) => r.id === roofProfile) || ROOF_PROFILES[0],
+    [roofProfile]
+  );
+
+  const selectedRoofColor = useMemo(
+    () => ROOF_COLOR_OPTIONS.find((c) => c.id === roofColor) || ROOF_COLOR_OPTIONS[0],
+    [roofColor]
+  );
+
   const showToast = (msg, key = '') => {
     setToast(msg);
     if (key) setCopiedKey(key);
@@ -176,13 +278,19 @@ export default function RenderToneView() {
     const parts = [selectedTone.shortcut];
     if (projectName.trim()) parts.push(`โปรเจกต์ ${projectName.trim()}`);
     if (stories === 2) parts.push('บ้าน 2 ชั้น (เพิ่มแปลนชั้นบนด้วย 7 มุม)');
+    if (roofProfile !== 'auto') parts.push(`หลังคา${selectedRoofProfile.label}`);
+    if (roofColor !== 'auto_tone') {
+      parts.push(`สี${selectedRoofColor.label}`);
+    } else if (roofProfile !== 'auto') {
+      parts.push('จัดสีหลังคา+เชิงชายให้เข้ากับโทน');
+    }
     if (watermark === 'none') parts.push('ไม่ใส่ลายน้ำ');
     else if (watermark !== 'nitiphan_ud') parts.push(`ลายน้ำ ${watermark}`);
     if (includeCar) parts.push('มีรถจอดหน้าบ้าน');
     if (includePeople) parts.push('มีคนพักผ่อนในบ้าน/สวน');
     if (extraNote.trim()) parts.push(extraNote.trim());
     return parts.join(' ');
-  }, [selectedTone, projectName, stories, watermark, includeCar, includePeople, extraNote]);
+  }, [selectedTone, projectName, stories, roofProfile, roofColor, selectedRoofProfile, selectedRoofColor, watermark, includeCar, includePeople, extraNote]);
 
   // คำสั่งเต็มแบบละเอียด (Full Spec Prompt)
   const fullCommand = useMemo(() => {
@@ -201,6 +309,8 @@ export default function RenderToneView() {
         : 'เชื่อมต่อ SketchUp MCP และจัดชุดเรนเดอร์มาตรฐานให้หน่อยครับ',
       `โทนเรนเดอร์: ${selectedTone.shortcut} (${selectedTone.title})`,
       `ชุดมุมกล้อง: ${viewSpec}`,
+      `วัสดุมุงหลังคา (จากครอบหลังคาในโมเดล): ${selectedRoofProfile.promptText}`,
+      `สีหลังคาและเชิงชาย: ${selectedRoofColor.promptText}`,
       `ความคมชัด & ขนาด: ล็อก 1920×1080 px (AutoCAD-safe) + AI 4× GPU Supersampling (Real-ESRGAN x4plus)`,
       `พื้นหลังรูปแปลนตัด 3 มิติ (${stories === 2 ? '04 ชั้นล่าง และ 05 ชั้นบน' : '04'}): สนามหญ้าสีเขียวธรรมชาติทั้งหมด + ต้นไม้เล็กน้อยแบบโปร่งตา`,
       `ลายน้ำ: ${wmText}`,
@@ -210,7 +320,7 @@ export default function RenderToneView() {
       lines.push(`หมายเหตุเพิ่มเติม: ${extraNote.trim()}`);
     }
     return lines.join('\n');
-  }, [selectedTone, stories, watermark, projectName, includeCar, includePeople, extraNote]);
+  }, [selectedTone, stories, selectedRoofProfile, selectedRoofColor, watermark, projectName, includeCar, includePeople, extraNote]);
 
   const watermarkInfo = useMemo(
     () => WATERMARK_OPTIONS.find((w) => w.id === watermark) || WATERMARK_OPTIONS[0],
@@ -254,6 +364,7 @@ export default function RenderToneView() {
     const step3 = [
       `มุมกล้องโอเคแล้วครับ ให้ Export ภาพล่าสุดจาก SketchUp MCP อีกรอบ แล้วสั่งเรนเดอร์ครบชุดได้เลย:`,
       shortCommand,
+      `- รายละเอียดหลังคา (ในโมเดลเป็นครอบหลังคาเรียบ): ${selectedRoofProfile.promptText} | ${selectedRoofColor.promptText}`,
       `(ล็อกขนาด 1920×1080 สำหรับ AutoCAD + รัน AI 4× คมชัดมาตรฐาน + พื้นหลังรูปแปลนตัด ${stories === 2 ? '04 และ 05' : '04'} เป็นสนามหญ้าทั้งหมดมีต้นไม้เล็กน้อย + เซฟชื่อไฟล์ 1_KHD-${viewRange.replace('–', '.jpg ถึง 1_KHD-')}.jpg)`,
     ].join('\n');
 
@@ -300,7 +411,7 @@ export default function RenderToneView() {
         prompt: step4,
       },
     ];
-  }, [projectName, projectFolder, stories, watermark, watermarkInfo, shortCommand, houseSpec, selectedTone]);
+  }, [projectName, projectFolder, stories, watermark, watermarkInfo, shortCommand, houseSpec, selectedTone, selectedRoofProfile, selectedRoofColor]);
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -534,9 +645,70 @@ export default function RenderToneView() {
               </div>
             </div>
 
+            {/* Roof Material & Fascia Color Selection */}
+            <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-3.5">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <label className="block text-xs font-bold text-slate-800">
+                    2. วัสดุมุงหลังคา <span className="font-normal text-slate-500">(สำหรับโมเดลที่ใส่แค่ครอบหลังคาเรียบ)</span>
+                  </label>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {ROOF_PROFILES.map((rf) => (
+                    <button
+                      key={rf.id}
+                      type="button"
+                      onClick={() => setRoofProfile(rf.id)}
+                      className={`p-2 rounded-xl border text-left transition-all ${
+                        roofProfile === rf.id
+                          ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+                          : 'border-slate-200 bg-white hover:border-slate-300 text-slate-800'
+                      }`}
+                    >
+                      <div className="text-[11px] font-bold leading-tight">{rf.label}</div>
+                      <div className={`text-[10px] mt-0.5 truncate ${roofProfile === rf.id ? 'text-slate-300' : 'text-slate-500'}`}>
+                        {rf.desc}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-800 mb-2">
+                  สีหลังคา + สีเชิงชาย <span className="font-normal text-slate-500">(จัดตามโทนอัตโนมัติ หรือเลือกคู่สีเอง)</span>
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {ROOF_COLOR_OPTIONS.map((rc) => (
+                    <button
+                      key={rc.id}
+                      type="button"
+                      onClick={() => setRoofColor(rc.id)}
+                      className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition-all ${
+                        roofColor === rc.id
+                          ? 'border-gold-500 bg-amber-50 text-slate-900 ring-1 ring-gold-400 shadow-xs'
+                          : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
+                      }`}
+                    >
+                      <span className="flex -space-x-1">
+                        {rc.swatches.map((hex) => (
+                          <span
+                            key={hex}
+                            style={{ backgroundColor: hex }}
+                            className="w-3.5 h-3.5 rounded-full border border-white shadow-xs"
+                          />
+                        ))}
+                      </span>
+                      <span>{rc.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             {/* Watermark Selection */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-2">2. ลายน้ำคู่มาตรฐาน (กลาง 30% ขนาด 50% + ขอบกลางล่าง 100%)</label>
+              <label className="block text-xs font-bold text-slate-700 mb-2">3. ลายน้ำคู่มาตรฐาน (กลาง 30% ขนาด 50% + ขอบกลางล่าง 100%)</label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {WATERMARK_OPTIONS.map((wm) => (
                   <button
@@ -559,7 +731,7 @@ export default function RenderToneView() {
             {/* Optional Fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">3. ชื่อโปรเจกต์ / ลูกค้า (ไม่บังคับ)</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">4. ชื่อโปรเจกต์ / ลูกค้า (ไม่บังคับ)</label>
                 <input
                   type="text"
                   value={projectName}
@@ -569,7 +741,7 @@ export default function RenderToneView() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">4. หมายเหตุเพิ่ม (ไม่บังคับ)</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">5. หมายเหตุเพิ่ม (ไม่บังคับ)</label>
                 <input
                   type="text"
                   value={extraNote}

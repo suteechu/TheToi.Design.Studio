@@ -9,6 +9,7 @@ const BASE = import.meta.env.BASE_URL;
 
 const TONE_PRESETS = [
   {
+    num: 1,
     id: 'mist',
     shortcut: '#หมอก',
     title: 'หมอกเช้า (ไซต์จริง)',
@@ -17,7 +18,8 @@ const TONE_PRESETS = [
       'แสงแดดเช้าเฉียงอ่อน ๆ ผ่านหมอกบาง เกรดสีฟิล์มธรรมชาติอบอุ่นแนวบ้านและสวน โดยคงรั้วและบริบทรอบบ้านตามโมเดล SketchUp จริง',
     bestFor: 'บ้านทุกสไตล์ที่ต้องการคงไซต์จริง',
     lighting: 'เช้าตรู่ 07:30 น. · 5700K',
-    previewImg: `${BASE}tone_previews/mist_morning.jpg`,
+    previewImg: `${BASE}tone_previews/base_house_1story.jpg`,
+    previewFilter: 'brightness(1.03) contrast(0.95) saturate(0.88) sepia(0.08)',
     gradient: 'from-stone-200 via-amber-100 to-slate-300',
     accentBg: 'bg-amber-50 text-amber-800 border-amber-200',
     badgeClass: 'bg-slate-900 text-amber-300',
@@ -25,6 +27,7 @@ const TONE_PRESETS = [
     icon: Sun,
   },
   {
+    num: 2,
     id: 'field',
     shortcut: '#ทุ่ง',
     title: 'หมอกเช้าท้องทุ่ง-ภูเขา',
@@ -33,7 +36,8 @@ const TONE_PRESETS = [
       'โทนแสงหมอกเช้านุ่มละมุน + ฉากหลังบ้านสวนต่างจังหวัดครบชุด ลานกรวด แผ่นหินทางเดิน ทุ่งนาเขียว ต้นตาลโตนด และภูเขาหินปูนมีหมอกลอยคลุม',
     bestFor: 'บ้านสวน, บ้านพักตากอากาศ, บ้านต่างจังหวัด',
     lighting: 'เช้าตรู่ 07:30 น. · หมอกภูเขา',
-    previewImg: `${BASE}tone_previews/mist_countryside.jpg`,
+    previewImg: `${BASE}tone_previews/base_house_1story.jpg`,
+    previewFilter: 'brightness(1.01) contrast(0.94) saturate(0.92) sepia(0.14)',
     gradient: 'from-emerald-100 via-lime-50 to-slate-200',
     accentBg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     badgeClass: 'bg-emerald-900 text-emerald-200',
@@ -41,6 +45,7 @@ const TONE_PRESETS = [
     icon: Trees,
   },
   {
+    num: 3,
     id: 'estate',
     shortcut: '#จัดสรร',
     title: 'หมู่บ้านจัดสรรพรีเมียม',
@@ -49,7 +54,8 @@ const TONE_PRESETS = [
       'แสงเช้าหมอกบางสบายตา + บริบทอยู่ในโครงการหมู่บ้านจัดสรรเกรดพรีเมียม ถนนโครงการสะอาด ขอบทางเท้า รั้วและบ้านข้างเคียงสไตล์เข้าชุด ไม่มีสายไฟรก',
     bestFor: 'บ้านเดี่ยวโครงการ, บ้านจัดสรรในเมือง',
     lighting: 'เช้า 07:30 น. · ถนนโครงการสะอาด',
-    previewImg: `${BASE}tone_previews/estate_morning.jpg`,
+    previewImg: `${BASE}tone_previews/base_house_1story.jpg`,
+    previewFilter: 'brightness(1.00) contrast(0.98) saturate(0.86) sepia(0.05)',
     gradient: 'from-slate-200 via-stone-100 to-sky-100',
     accentBg: 'bg-slate-100 text-slate-800 border-slate-300',
     badgeClass: 'bg-slate-800 text-white',
@@ -57,6 +63,7 @@ const TONE_PRESETS = [
     icon: Building2,
   },
   {
+    num: 4,
     id: 'estate_green',
     shortcut: '#จัดสรรเขียว',
     title: 'หมู่บ้านจัดสรรติดธรรมชาติ',
@@ -66,6 +73,7 @@ const TONE_PRESETS = [
     bestFor: 'โครงการโปร่งไม่แออัด, บ้านชานเมืองร่มรื่น',
     lighting: 'เช้า 07:30 น. · โปร่งไม่แออัด',
     previewImg: `${BASE}tone_previews/estate_green.jpg`,
+    previewFilter: 'none',
     gradient: 'from-teal-100 via-emerald-50 to-stone-200',
     accentBg: 'bg-teal-50 text-teal-800 border-teal-200',
     badgeClass: 'bg-teal-900 text-teal-200',
@@ -73,6 +81,7 @@ const TONE_PRESETS = [
     icon: Trees,
   },
   {
+    num: 5,
     id: 'clear',
     shortcut: '#ฟ้าใส',
     title: 'ฟ้าใสแค็ตตาล็อก',
@@ -81,7 +90,8 @@ const TONE_PRESETS = [
       'ท้องฟ้าสีฟ้าสดใสเมฆขาวบาง แสงสายสว่างเคลียร์คมชัดสไตล์แค็ตตาล็อกแบบบ้านไทย สีผนัง/กระเบื้อง/หินตรงตามแบบจริง 100% พุ่มไม้-ขอบทาง-ถนนเรียบร้อย',
     bestFor: 'บ้านปั้นหยา, แค็ตตาล็อกแบบบ้าน, พรีเซนต์สีตรงสเปก',
     lighting: 'สาย 10:00 น. · 5400K เคลียร์ชัด',
-    previewImg: `${BASE}tone_previews/clear_catalog.jpg`,
+    previewImg: `${BASE}tone_previews/base_house_1story.jpg`,
+    previewFilter: 'brightness(1.08) contrast(1.07) saturate(1.14) hue-rotate(-3deg)',
     gradient: 'from-sky-300 via-blue-200 to-sky-100',
     accentBg: 'bg-sky-50 text-sky-800 border-sky-200',
     badgeClass: 'bg-sky-700 text-white',
@@ -89,15 +99,35 @@ const TONE_PRESETS = [
     icon: Sun,
   },
   {
+    num: 6,
+    id: 'clean_evening',
+    shortcut: '#เย็นคลีน',
+    title: 'เย็นคลีนก่อนค่ำ เปิดไฟอุ่น',
+    subtitle: 'Clean Pre-Dusk Glow · โทนที่ 6',
+    description:
+      'ท้องฟ้าสีฟ้าอ่อนใสไร้เมฆไล่ขอบฟ้าครีมอ่อน (~17:30–18:00 น.) แสงรอบตัวนุ่มเคลียร์ไม่มีเงาแข็ง ผนังขาวสะอาดตัดกับไฟในบ้าน ไฟฝ้า และไฟกิ่ง 2800K–3000K สว่างอบอุ่นชัดเจน',
+    bestFor: 'บ้านนอร์ดิก, โมเดิร์นคลีน, โชว์ไฟพร้อมฟ้าใสไร้เมฆ',
+    lighting: 'เย็น 17:45 น. · ไร้เมฆ + ไฟอุ่น',
+    previewImg: `${BASE}tone_previews/base_house_1story.jpg`,
+    previewFilter: 'brightness(1.02) contrast(1.05) saturate(1.08) hue-rotate(-5deg)',
+    gradient: 'from-sky-200 via-blue-100 to-amber-100',
+    accentBg: 'bg-blue-50 text-blue-800 border-blue-200',
+    badgeClass: 'bg-blue-700 text-white',
+    swatches: ['#9EC5F0', '#F7F3EB', '#F5B963', '#475569'],
+    icon: Sun,
+  },
+  {
+    num: 7,
     id: 'twilight',
     shortcut: '#พลบค่ำ',
     title: 'พลบค่ำ Blue Hour ไฟอุ่น',
-    subtitle: 'Luxury Twilight Hero Shot',
+    subtitle: 'Luxury Twilight Hero Shot · โทนที่ 7',
     description:
       'ช่วง Blue Hour ฟ้าน้ำเงินครามไล่ขอบฟ้าส้มพีชอ่อน ๆ ตัดกับแสงไฟกิ่ง ไฟดาวน์ไลท์เฉลียง ไฟในบ้านและไฟส่องสวนสีวอร์ม 2700K–3000K ดูหรูหราพรีเมียม',
     bestFor: 'รูปปกโพสต์ขาย, บ้าน Modern Luxury, โชว์ระบบไฟ',
     lighting: 'พลบค่ำ 18:30 น. · ไฟอุ่น 2800K',
-    previewImg: null,
+    previewImg: `${BASE}tone_previews/base_house_1story.jpg`,
+    previewFilter: 'brightness(0.68) contrast(1.22) saturate(1.18) hue-rotate(-14deg)',
     gradient: 'from-indigo-950 via-blue-900 to-amber-500/70',
     darkCardVisual: true,
     accentBg: 'bg-indigo-50 text-indigo-800 border-indigo-200',
@@ -106,21 +136,59 @@ const TONE_PRESETS = [
     icon: Moon,
   },
   {
+    num: 8,
     id: 'ai',
     shortcut: '#AI',
     title: 'AI เลือกโทนให้อัตโนมัติ',
-    subtitle: 'Smart Auto-Match Mode',
+    subtitle: 'Smart Auto-Match Mode · โทนที่ 8',
     description:
       'AI วิเคราะห์ทรงหลังคา วัสดุ โทนสี และบริบทจากโมเดล SketchUp แล้วเลือกโทนแสง-ท้องฟ้า-การจัดสวนที่ขับจุดเด่นให้สวยและปิดการขายง่ายที่สุด ล็อกเหมือนกันครบทุกมุม',
     bestFor: 'ต้องการให้ AI คัดโทนที่เหมาะที่สุดให้ทันที',
     lighting: 'Auto-Match ตามสไตล์บ้าน',
     previewImg: null,
+    previewFilter: 'none',
     gradient: 'from-slate-900 via-amber-900/80 to-yellow-600/80',
     darkCardVisual: true,
     accentBg: 'bg-amber-50 text-amber-900 border-amber-300',
     badgeClass: 'bg-gradient-to-r from-slate-900 to-amber-700 text-amber-200',
     swatches: ['#0F172A', '#C5A059', '#E2E8F0', '#38BDF8'],
     icon: Wand2,
+  },
+  {
+    num: 9,
+    id: 'golden',
+    shortcut: '#แดดเย็น',
+    title: 'แดดเย็น Golden Hour',
+    subtitle: 'Warm Late Afternoon · โทนที่ 9',
+    description:
+      'แสงแดดบ่ายแก่สีทองอบอุ่น (~16:30–17:30 น.) ทอดเฉียงมุมต่ำ เงาทอดยาวนุ่มนวลสร้างมิติผนัง-ลายไม้-หินตกแต่ง พร้อมเปิดไฟกิ่งและไฟในบ้านสีวอร์มอ่อน ๆ เสริมความหรูหรา',
+    bestFor: 'Modern Luxury, Pool Villa, บ้านไม้-อิฐ, บ้านโทนเข้ม',
+    lighting: 'บ่ายแก่ 16:45 น. · 6000K สีทอง',
+    previewImg: `${BASE}tone_previews/base_house_1story.jpg`,
+    previewFilter: 'brightness(0.98) contrast(1.06) saturate(1.18) sepia(0.24)',
+    gradient: 'from-amber-200 via-orange-100 to-sky-200',
+    accentBg: 'bg-amber-50 text-amber-800 border-amber-200',
+    badgeClass: 'bg-amber-700 text-white',
+    swatches: ['#7FB3D5', '#F5CBA7', '#D48C46', '#4A3B32'],
+    icon: Sun,
+  },
+  {
+    num: 10,
+    id: 'minimal',
+    shortcut: '#มินิมอล',
+    title: 'มินิมอล / มูจิคลีน',
+    subtitle: 'Soft Clean Daylight · โทนที่ 10',
+    description:
+      'แสงกลางวันฟุ้งนุ่มผ่านเมฆบาง ฟ้าอ่อนโปร่งสบายตา ไร้เงาแข็งกระด้าง คุมโทนขาว-ไม้โอ๊คอ่อน-เขียวเซจ คู่สวนกรวดขาว แผ่นทางเดินเรียบ และไม้ฟอร์มโปร่งสไตล์ญี่ปุ่น/นอร์ดิก',
+    bestFor: 'บ้านมูจิ, บ้านนอร์ดิก, โมเดิร์นมินิมอล, คาเฟ่',
+    lighting: 'สาย 10:00 น. · 5500K คลีนละมุน',
+    previewImg: `${BASE}tone_previews/base_house_1story.jpg`,
+    previewFilter: 'brightness(1.10) contrast(0.92) saturate(0.76)',
+    gradient: 'from-slate-100 via-stone-50 to-sky-100',
+    accentBg: 'bg-stone-50 text-stone-800 border-stone-200',
+    badgeClass: 'bg-stone-800 text-white',
+    swatches: ['#DBEAFE', '#FFFFFF', '#D6B892', '#8DA38B'],
+    icon: Sparkles,
   },
 ];
 
@@ -233,6 +301,8 @@ export default function RenderToneView() {
   const [extraNote, setExtraNote] = useState('');
   const [includeCar, setIncludeCar] = useState(false);
   const [includePeople, setIncludePeople] = useState(false);
+  const [includeWetGround, setIncludeWetGround] = useState(false);
+  const [includeBrightLights, setIncludeBrightLights] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
   const [toast, setToast] = useState('');
   const toastTimerRef = useRef(null);
@@ -286,11 +356,13 @@ export default function RenderToneView() {
     }
     if (watermark === 'none') parts.push('ไม่ใส่ลายน้ำ');
     else if (watermark !== 'nitiphan_ud') parts.push(`ลายน้ำ ${watermark}`);
-    if (includeCar) parts.push('มีรถจอดหน้าบ้าน');
-    if (includePeople) parts.push('มีคนพักผ่อนในบ้าน/สวน');
+    if (includeWetGround) parts.push('+พื้นเปียก');
+    if (includeBrightLights) parts.push('+ไฟชัด');
+    if (includeCar) parts.push('+รถ');
+    if (includePeople) parts.push('+คน');
     if (extraNote.trim()) parts.push(extraNote.trim());
     return parts.join(' ');
-  }, [selectedTone, projectName, stories, roofProfile, roofColor, selectedRoofProfile, selectedRoofColor, watermark, includeCar, includePeople, extraNote]);
+  }, [selectedTone, projectName, stories, roofProfile, roofColor, selectedRoofProfile, selectedRoofColor, watermark, includeCar, includePeople, includeWetGround, includeBrightLights, extraNote]);
 
   // คำสั่งเต็มแบบละเอียด (Full Spec Prompt)
   const fullCommand = useMemo(() => {
@@ -314,13 +386,13 @@ export default function RenderToneView() {
       `ความคมชัด & ขนาด: ล็อก 1920×1080 px (AutoCAD-safe) + AI 4× GPU Supersampling (Real-ESRGAN x4plus)`,
       `พื้นหลังรูปแปลนตัด 3 มิติ (${stories === 2 ? '04 ชั้นล่าง และ 05 ชั้นบน' : '04'}): สนามหญ้าสีเขียวธรรมชาติทั้งหมด + ต้นไม้เล็กน้อยแบบโปร่งตา`,
       `ลายน้ำ: ${wmText}`,
-      `องค์ประกอบเสริม: ${includeCar ? 'มีรถจอดหน้าบ้าน' : 'ไม่มีรถ'} | ${includePeople ? 'มีคนพักผ่อน' : 'ไม่มีคน'} | ผ้าม่านโปร่งสีขาวในหน้าต่างทุกบาน`,
+      `องค์ประกอบเสริม: ${includeWetGround ? 'พื้นเปียกหมาดหลังฝนสะท้อนแสง (+พื้นเปียก)' : 'พื้นแห้งปกติ'} | ${includeBrightLights ? 'เร่งไฟกิ่ง/ไฟเฉลียงเด่นชัด (+ไฟชัด)' : 'แสงไฟตามโทน'} | ${includeCar ? 'มีรถจอดหน้าบ้าน (+รถ)' : 'ไม่มีรถ'} | ${includePeople ? 'มีคนพักผ่อน (+คน)' : 'ไม่มีคน'} | ผ้าม่านโปร่งสีขาวในหน้าต่างทุกบาน`,
     ];
     if (extraNote.trim()) {
       lines.push(`หมายเหตุเพิ่มเติม: ${extraNote.trim()}`);
     }
     return lines.join('\n');
-  }, [selectedTone, stories, selectedRoofProfile, selectedRoofColor, watermark, projectName, includeCar, includePeople, extraNote]);
+  }, [selectedTone, stories, selectedRoofProfile, selectedRoofColor, watermark, projectName, includeCar, includePeople, includeWetGround, includeBrightLights, extraNote]);
 
   const watermarkInfo = useMemo(
     () => WATERMARK_OPTIONS.find((w) => w.id === watermark) || WATERMARK_OPTIONS[0],
@@ -490,6 +562,7 @@ export default function RenderToneView() {
                     <img
                       src={tone.previewImg}
                       alt={tone.title}
+                      style={tone.previewFilter && tone.previewFilter !== 'none' ? { filter: tone.previewFilter } : undefined}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
@@ -516,7 +589,7 @@ export default function RenderToneView() {
                   {/* Shortcut Badge */}
                   <div className="absolute top-3 left-3 flex items-center gap-1.5">
                     <span className={`px-3 py-1 rounded-xl text-sm font-extrabold tracking-tight shadow-lg ${tone.badgeClass}`}>
-                      {tone.shortcut}
+                      {tone.num}. {tone.shortcut}
                     </span>
                   </div>
 
@@ -755,6 +828,28 @@ export default function RenderToneView() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                onClick={() => setIncludeWetGround((v) => !v)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  includeWetGround
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
+                }`}
+              >
+                {includeWetGround ? '✓ +พื้นเปียก (สะท้อนแสงหลังฝน)' : '+พื้นเปียก'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIncludeBrightLights((v) => !v)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  includeBrightLights
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
+                }`}
+              >
+                {includeBrightLights ? '✓ +ไฟชัด (เร่งไฟกิ่ง/เฉลียง)' : '+ไฟชัด'}
+              </button>
+              <button
+                type="button"
                 onClick={() => setIncludeCar((v) => !v)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                   includeCar
@@ -762,7 +857,7 @@ export default function RenderToneView() {
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
                 }`}
               >
-                {includeCar ? '✓ มีรถจอดหน้าบ้าน' : '+ เพิ่มรถจอดหน้าบ้าน'}
+                {includeCar ? '✓ +รถ (จอดหน้าบ้าน)' : '+รถ'}
               </button>
               <button
                 type="button"
@@ -773,7 +868,7 @@ export default function RenderToneView() {
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
                 }`}
               >
-                {includePeople ? '✓ มีคนพักผ่อนในบ้าน/สวน' : '+ เพิ่มคนพักผ่อน'}
+                {includePeople ? '✓ +คน (พักผ่อนในบ้าน/สวน)' : '+คน'}
               </button>
             </div>
           </div>

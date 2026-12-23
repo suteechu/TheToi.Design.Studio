@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Sparkles, Copy, Check, Layers, Sun, Moon, Trees, Home,
   Building2, Wand2, ShieldCheck, Maximize2, Stamp, ClipboardCopy,
-  CheckCircle2, SlidersHorizontal, Eye
+  CheckCircle2, SlidersHorizontal, Eye, FolderOpen, Camera, Share2, ListChecks
 } from 'lucide-react';
 
 const BASE = import.meta.env.BASE_URL;
@@ -136,6 +136,8 @@ export default function RenderToneView() {
   const [stories, setStories] = useState(1); // 1 = 6 views, 2 = 7 views (adds upper floor cutaway)
   const [watermark, setWatermark] = useState('nitiphan_ud');
   const [projectName, setProjectName] = useState('');
+  const [projectFolder, setProjectFolder] = useState('');
+  const [houseSpec, setHouseSpec] = useState('');
   const [extraNote, setExtraNote] = useState('');
   const [includeCar, setIncludeCar] = useState(false);
   const [includePeople, setIncludePeople] = useState(false);
@@ -209,6 +211,96 @@ export default function RenderToneView() {
     }
     return lines.join('\n');
   }, [selectedTone, stories, watermark, projectName, includeCar, includePeople, extraNote]);
+
+  const watermarkInfo = useMemo(
+    () => WATERMARK_OPTIONS.find((w) => w.id === watermark) || WATERMARK_OPTIONS[0],
+    [watermark]
+  );
+
+  // ขั้นตอนสั่งงานบ้านหลังใหม่ Step 1 -> Step 4 (คลิกคัดลอกเรียงตามลำดับ)
+  const workflowSteps = useMemo(() => {
+    const pName = projectName.trim() || '[ชื่อบ้าน / ชื่อลูกค้า เช่น บ้านคุณสมชาย]';
+    const pFolder =
+      projectFolder.trim() ||
+      (projectName.trim() ? `D:\\00_AI-DF\\${projectName.trim()}` : 'D:\\00_AI-DF\\[ชื่อโฟลเดอร์งาน]');
+    const storyLabel = stories === 2 ? 'บ้าน 2 ชั้น (7 มุมมาตรฐาน)' : 'บ้าน 1 ชั้น (6 มุมมาตรฐาน)';
+    const viewRange = stories === 2 ? '01–07' : '01–06';
+    const cutawayLabel =
+      stories === 2
+        ? 'ผนังตัดแปลนสูง 1.20 ม. แยก 2 ชั้น (3D_Cut_Walls_120_1F ชั้นล่าง และ 3D_Cut_Walls_120_2F ชั้นบน)'
+        : 'ผนังตัดแปลนสูง 1.20 ม. (3D_Cut_Walls_120)';
+    const contactLine =
+      watermark === 'none'
+        ? '[ใส่ชื่อเพจ / เบอร์ติดต่อ]'
+        : watermarkInfo.desc;
+
+    const step1 = [
+      `เริ่มโปรเจกต์บ้านหลังใหม่: ${pName} (${storyLabel})`,
+      `โฟลเดอร์งาน: ${pFolder} (สร้างโครงสร้าง 3 โฟลเดอร์มาตรฐาน: scenes / raw_renders / renders)`,
+      `เชื่อมต่อ SketchUp MCP เช็กโมเดลที่เปิดอยู่ให้หน่อยครับ และช่วยตรวจสอบ/ติดตั้งรายการมาตรฐานก่อนจัดมุม:`,
+      `1) ไฟกิ่งภายนอก (Tag 3D_Wall_Lights สูง ~1.45 ม.)`,
+      `2) ไฟดาวน์ไลท์ฝ้าเฉลียงทางเข้า (Tag 3D_Roof)`,
+      `3) ${cutawayLabel} — ก๊อปปี้จากผนังเดิมแล้วตัดสูง 1.20 ม. ปิดสันผนัง (ไม่แก้ผนังเดิม)`,
+    ].join('\n');
+
+    const step2 = [
+      `จัดชุดมุมกล้องมาตรฐาน ${storyLabel} ใน SketchUp MCP ให้หน่อยครับ:`,
+      stories === 2
+        ? `- 01 หน้าตรง + 02 เฉียงหน้าสวยสุด + 03 มุมสูงหน้า + 04 แปลนตัด 3 มิติชั้นล่าง + 05 แปลนตัด 3 มิติชั้นบน + 06 ภายในรับแขก + 07 ภายในห้องนอนใหญ่`
+        : `- 01 หน้าตรง + 02 เฉียงหน้าสวยสุด + 03 มุมสูงหน้า + 04 แปลนตัด 3 มิติ + 05 ภายในรับแขก + 06 ภายในห้องนอนใหญ่`,
+      `- Export ภาพต้นฉบับ 1920×1080 ลง ${pFolder}\\scenes\\ พร้อมสร้าง 00_contact_sheet.png ให้ผมตรวจมุมก่อนเรนเดอร์จริงครับ`,
+    ].join('\n');
+
+    const step3 = [
+      `มุมกล้องโอเคแล้วครับ ให้ Export ภาพล่าสุดจาก SketchUp MCP อีกรอบ แล้วสั่งเรนเดอร์ครบชุดได้เลย:`,
+      shortCommand,
+      `(ล็อกขนาด 1920×1080 สำหรับ AutoCAD + รัน AI 4× คมชัดมาตรฐาน + พื้นหลังรูปแปลนตัด ${stories === 2 ? '04 และ 05' : '04'} เป็นสนามหญ้าทั้งหมดมีต้นไม้เล็กน้อย + เซฟชื่อไฟล์ 1_KHD-${viewRange.replace('–', '.jpg ถึง 1_KHD-')}.jpg)`,
+    ].join('\n');
+
+    const step4 = [
+      `เขียนแคปชันโพสต์ Facebook แบบกระชับ อ่านง่าย สไตล์รับสร้างบ้าน ให้หน่อยครับ:`,
+      `- ชื่อแบบบ้าน/โปรเจกต์: ${pName} (${stories === 2 ? 'บ้าน 2 ชั้น' : 'บ้าน 1 ชั้น'})`,
+      `- ฟังก์ชัน & พื้นที่ใช้สอย: ${houseSpec.trim() || '[เช่น 3 ห้องนอน 2 ห้องน้ำ 1 ห้องรับแขก 1 ครัว พื้นที่ใช้สอย 135 ตร.ม.]'}`,
+      `- โทนภาพที่เรนเดอร์: ${selectedTone.shortcut} (${selectedTone.title})`,
+      `- สไตล์การเขียน: กระชับ อ่านจบใน 5 วินาที ใช้อีโมจิพอดี ๆ เน้นจุดเด่นความน่าอยู่ + Call-to-Action ทักแชทปรึกษา/ขอแบบ + แฮชแท็กสายสร้างบ้าน 5–7 คำ`,
+      `- ข้อมูลติดต่อท้ายโพสต์: ${contactLine}`,
+    ].join('\n');
+
+    return [
+      {
+        num: '01',
+        title: 'เชื่อม SketchUp MCP + แจ้งโฟลเดอร์งาน',
+        subtitle: 'เปิดโปรเจกต์ใหม่ เช็กไฟกิ่ง ดาวน์ไลท์ และสร้างผนังตัด 1.20 ม.',
+        icon: FolderOpen,
+        color: 'bg-blue-600',
+        prompt: step1,
+      },
+      {
+        num: '02',
+        title: stories === 2 ? 'จัดมุมกล้องบ้าน 2 ชั้น (7 มุม + แปลนชั้นบน)' : 'จัดมุมกล้องบ้าน 1 ชั้น (6 มุมมาตรฐาน)',
+        subtitle: 'จัดมุมใน SketchUp + Export scenes ให้ตรวจก่อนเรนเดอร์จริง',
+        icon: Camera,
+        color: 'bg-emerald-600',
+        prompt: step2,
+      },
+      {
+        num: '03',
+        title: `สั่งเรนเดอร์จริงโทน ${selectedTone.shortcut}`,
+        subtitle: 'Re-export มุมล่าสุด + เรนเดอร์ + AI 4× คม 1080p + ลายน้ำคู่',
+        icon: Sparkles,
+        color: 'bg-amber-600',
+        prompt: step3,
+      },
+      {
+        num: '04',
+        title: 'เขียนแคปชันโพสต์ Facebook แบบกระชับ',
+        subtitle: 'สรุปจุดขายฟังก์ชันบ้าน + ช่องทางติดต่อ + แฮชแท็กพร้อมโพสต์',
+        icon: Share2,
+        color: 'bg-indigo-600',
+        prompt: step4,
+      },
+    ];
+  }, [projectName, projectFolder, stories, watermark, watermarkInfo, shortCommand, houseSpec, selectedTone]);
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -564,6 +656,124 @@ export default function RenderToneView() {
               </pre>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Step-by-Step New House Workflow Prompts (1 -> 4) */}
+      <div className="glass-card p-5 md:p-6 border border-slate-200/80">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-slate-900 to-slate-700 text-gold-400">
+              <ListChecks size={18} />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-slate-900">
+                คู่มือพร้อมสั่งงานบ้านหลังใหม่ตั้งแต่เริ่ม <span className="text-gold-600">(Step 1 → Step 4)</span>
+              </h3>
+              <p className="text-xs text-slate-500">
+                ไม่ต้องจำคำสั่งเอง — กรอกชื่อบ้าน/โฟลเดอร์ด้านล่างครั้งเดียว แล้วกดคัดลอกส่งแชทเรียงทีละขั้น 1 → 2 → 3 → 4 ได้เลย
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              copyText(
+                `${workflowSteps[0].prompt}\n\n---\n${workflowSteps[1].prompt}`,
+                'Step 1 + Step 2 รวมกัน',
+                'step-1-2'
+              )
+            }
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 self-start ${
+              copiedKey === 'step-1-2'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-slate-900 hover:bg-slate-800 text-gold-300 shadow-sm'
+            }`}
+          >
+            {copiedKey === 'step-1-2' ? <Check size={14} /> : <Copy size={14} />}
+            {copiedKey === 'step-1-2' ? 'คัดลอก Step 1+2 แล้ว!' : 'คัดลอก Step 1+2 รวมในครั้งเดียว'}
+          </button>
+        </div>
+
+        {/* Quick Context Inputs shared with Step 1-4 */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+          <div>
+            <label className="block text-[11px] font-bold text-slate-600 mb-1">ชื่อโปรเจกต์ / ชื่อลูกค้า</label>
+            <input
+              type="text"
+              value={projectName}
+              onChange={(e) => setProjectName(e.target.value)}
+              placeholder="เช่น บ้านคุณสมชาย_อุดร"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-slate-900"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold text-slate-600 mb-1">ลิงก์/พาธโฟลเดอร์งาน (ปล่อยว่าง = อัตโนมัติ)</label>
+            <input
+              type="text"
+              value={projectFolder}
+              onChange={(e) => setProjectFolder(e.target.value)}
+              placeholder={projectName.trim() ? `D:\\00_AI-DF\\${projectName.trim()}` : 'D:\\00_AI-DF\\ชื่อบ้าน'}
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-slate-900"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold text-slate-600 mb-1">ฟังก์ชัน & พื้นที่ (ใช้ใน Step 4 โพสต์ Facebook)</label>
+            <input
+              type="text"
+              value={houseSpec}
+              onChange={(e) => setHouseSpec(e.target.value)}
+              placeholder="เช่น 3 นอน 2 น้ำ 1 จอดรถ · 135 ตร.ม."
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-slate-900"
+            />
+          </div>
+        </div>
+
+        {/* 4 Step Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {workflowSteps.map((step) => {
+            const StepIcon = step.icon;
+            const stepKey = `wf-step-${step.num}`;
+            const isCopied = copiedKey === stepKey;
+            return (
+              <div
+                key={step.num}
+                className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-slate-300 hover:shadow-sm transition-all"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2 mb-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`w-8 h-8 rounded-xl ${step.color} text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm`}>
+                        {step.num}
+                      </span>
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                          <StepIcon size={14} className="text-slate-500" />
+                          {step.title}
+                        </h4>
+                        <p className="text-[11px] text-slate-500">{step.subtitle}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyText(step.prompt, `Step ${step.num}: ${step.title}`, stepKey)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 ${
+                        isCopied
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white'
+                      }`}
+                    >
+                      {isCopied ? <Check size={13} /> : <Copy size={13} />}
+                      {isCopied ? 'คัดลอกแล้ว!' : `คัดลอกขั้น ${step.num}`}
+                    </button>
+                  </div>
+                  <pre className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed font-sans bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                    {step.prompt}
+                  </pre>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 

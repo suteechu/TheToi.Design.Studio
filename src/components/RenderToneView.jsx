@@ -1,0 +1,605 @@
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import {
+  Sparkles, Copy, Check, Layers, Sun, Moon, Trees, Home,
+  Building2, Wand2, ShieldCheck, Maximize2, Stamp, ClipboardCopy,
+  CheckCircle2, SlidersHorizontal, Eye
+} from 'lucide-react';
+
+const BASE = import.meta.env.BASE_URL;
+
+const TONE_PRESETS = [
+  {
+    id: 'mist',
+    shortcut: '#หมอก',
+    title: 'หมอกเช้า (ไซต์จริง)',
+    subtitle: 'Tone-Only · คงบริบทตามโมเดล',
+    description:
+      'แสงแดดเช้าเฉียงอ่อน ๆ ผ่านหมอกบาง เกรดสีฟิล์มธรรมชาติอบอุ่นแนวบ้านและสวน โดยคงรั้วและบริบทรอบบ้านตามโมเดล SketchUp จริง',
+    bestFor: 'บ้านทุกสไตล์ที่ต้องการคงไซต์จริง',
+    lighting: 'เช้าตรู่ 07:30 น. · 5700K',
+    previewImg: `${BASE}tone_previews/mist_morning.jpg`,
+    gradient: 'from-stone-200 via-amber-100 to-slate-300',
+    accentBg: 'bg-amber-50 text-amber-800 border-amber-200',
+    badgeClass: 'bg-slate-900 text-amber-300',
+    swatches: ['#E7E2D8', '#C6A378', '#6B7D5C', '#3C4248'],
+    icon: Sun,
+  },
+  {
+    id: 'field',
+    shortcut: '#ทุ่ง',
+    title: 'หมอกเช้าท้องทุ่ง-ภูเขา',
+    subtitle: 'Full Countryside Context',
+    description:
+      'โทนแสงหมอกเช้านุ่มละมุน + ฉากหลังบ้านสวนต่างจังหวัดครบชุด ลานกรวด แผ่นหินทางเดิน ทุ่งนาเขียว ต้นตาลโตนด และภูเขาหินปูนมีหมอกลอยคลุม',
+    bestFor: 'บ้านสวน, บ้านพักตากอากาศ, บ้านต่างจังหวัด',
+    lighting: 'เช้าตรู่ 07:30 น. · หมอกภูเขา',
+    previewImg: `${BASE}tone_previews/mist_countryside.jpg`,
+    gradient: 'from-emerald-100 via-lime-50 to-slate-200',
+    accentBg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    badgeClass: 'bg-emerald-900 text-emerald-200',
+    swatches: ['#DDE5E8', '#7FA15A', '#A8794B', '#4B555E'],
+    icon: Trees,
+  },
+  {
+    id: 'estate',
+    shortcut: '#จัดสรร',
+    title: 'หมู่บ้านจัดสรรพรีเมียม',
+    subtitle: 'Upscale Housing Estate',
+    description:
+      'แสงเช้าหมอกบางสบายตา + บริบทอยู่ในโครงการหมู่บ้านจัดสรรเกรดพรีเมียม ถนนโครงการสะอาด ขอบทางเท้า รั้วและบ้านข้างเคียงสไตล์เข้าชุด ไม่มีสายไฟรก',
+    bestFor: 'บ้านเดี่ยวโครงการ, บ้านจัดสรรในเมือง',
+    lighting: 'เช้า 07:30 น. · ถนนโครงการสะอาด',
+    previewImg: null,
+    gradient: 'from-slate-200 via-stone-100 to-sky-100',
+    accentBg: 'bg-slate-100 text-slate-800 border-slate-300',
+    badgeClass: 'bg-slate-800 text-white',
+    swatches: ['#E6E9EC', '#B8B2A6', '#6C8460', '#4A5568'],
+    icon: Building2,
+  },
+  {
+    id: 'estate_green',
+    shortcut: '#จัดสรรเขียว',
+    title: 'หมู่บ้านจัดสรรติดธรรมชาติ',
+    subtitle: 'Low-Density Nature Estate',
+    description:
+      'แสงเช้าหมอกบาง + หมู่บ้านจัดสรรพรีเมียมติดธรรมชาติ ด้านหน้าและข้างแปลงเป็นถนนโครงการ รั้วและบ้านข้างเคียงสะอาดตาไม่แออัด รายล้อมด้วยแนวต้นไม้โปร่งสบายตา',
+    bestFor: 'โครงการโปร่งไม่แออัด, บ้านชานเมืองร่มรื่น',
+    lighting: 'เช้า 07:30 น. · โปร่งไม่แออัด',
+    previewImg: null,
+    gradient: 'from-teal-100 via-emerald-50 to-stone-200',
+    accentBg: 'bg-teal-50 text-teal-800 border-teal-200',
+    badgeClass: 'bg-teal-900 text-teal-200',
+    swatches: ['#E0ECE8', '#6B9070', '#B5A894', '#374842'],
+    icon: Trees,
+  },
+  {
+    id: 'clear',
+    shortcut: '#ฟ้าใส',
+    title: 'ฟ้าใสแค็ตตาล็อก',
+    subtitle: 'Clear Blue Sky Catalog',
+    description:
+      'ท้องฟ้าสีฟ้าสดใสเมฆขาวบาง แสงสายสว่างเคลียร์คมชัดสไตล์แค็ตตาล็อกแบบบ้านไทย สีผนัง/กระเบื้อง/หินตรงตามแบบจริง 100% พุ่มไม้-ขอบทาง-ถนนเรียบร้อย',
+    bestFor: 'บ้านปั้นหยา, แค็ตตาล็อกแบบบ้าน, พรีเซนต์สีตรงสเปก',
+    lighting: 'สาย 10:00 น. · 5400K เคลียร์ชัด',
+    previewImg: `${BASE}tone_previews/clear_catalog.jpg`,
+    gradient: 'from-sky-300 via-blue-200 to-sky-100',
+    accentBg: 'bg-sky-50 text-sky-800 border-sky-200',
+    badgeClass: 'bg-sky-700 text-white',
+    swatches: ['#7AAAF2', '#F4F6F8', '#5E6063', '#528B3A'],
+    icon: Sun,
+  },
+  {
+    id: 'twilight',
+    shortcut: '#พลบค่ำ',
+    title: 'พลบค่ำ Blue Hour ไฟอุ่น',
+    subtitle: 'Luxury Twilight Hero Shot',
+    description:
+      'ช่วง Blue Hour ฟ้าน้ำเงินครามไล่ขอบฟ้าส้มพีชอ่อน ๆ ตัดกับแสงไฟกิ่ง ไฟดาวน์ไลท์เฉลียง ไฟในบ้านและไฟส่องสวนสีวอร์ม 2700K–3000K ดูหรูหราพรีเมียม',
+    bestFor: 'รูปปกโพสต์ขาย, บ้าน Modern Luxury, โชว์ระบบไฟ',
+    lighting: 'พลบค่ำ 18:30 น. · ไฟอุ่น 2800K',
+    previewImg: null,
+    gradient: 'from-indigo-950 via-blue-900 to-amber-500/70',
+    darkCardVisual: true,
+    accentBg: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+    badgeClass: 'bg-indigo-950 text-amber-300',
+    swatches: ['#1E2A5A', '#3B5284', '#F5B056', '#FFE5B4'],
+    icon: Moon,
+  },
+  {
+    id: 'ai',
+    shortcut: '#AI',
+    title: 'AI เลือกโทนให้อัตโนมัติ',
+    subtitle: 'Smart Auto-Match Mode',
+    description:
+      'AI วิเคราะห์ทรงหลังคา วัสดุ โทนสี และบริบทจากโมเดล SketchUp แล้วเลือกโทนแสง-ท้องฟ้า-การจัดสวนที่ขับจุดเด่นให้สวยและปิดการขายง่ายที่สุด ล็อกเหมือนกันครบทุกมุม',
+    bestFor: 'ต้องการให้ AI คัดโทนที่เหมาะที่สุดให้ทันที',
+    lighting: 'Auto-Match ตามสไตล์บ้าน',
+    previewImg: null,
+    gradient: 'from-slate-900 via-amber-900/80 to-yellow-600/80',
+    darkCardVisual: true,
+    accentBg: 'bg-amber-50 text-amber-900 border-amber-300',
+    badgeClass: 'bg-gradient-to-r from-slate-900 to-amber-700 text-amber-200',
+    swatches: ['#0F172A', '#C5A059', '#E2E8F0', '#38BDF8'],
+    icon: Wand2,
+  },
+];
+
+const WATERMARK_OPTIONS = [
+  { id: 'nitiphan_ud', label: 'nitiphan_ud (ค่าเริ่มต้น)', desc: 'บริษัท นิติพันธ์ เฮ้าส์ ยูดี จำกัด · 092-4123987 / 062-1627265' },
+  { id: 'montree', label: 'montree', desc: 'มนตรี ดีไซน์ แอนด์คอนสตรัคชั่น · 095-8582688' },
+  { id: 'nipon', label: 'nipon', desc: 'นิพนธ์การช่าง · 093-579-3195' },
+  { id: 'none', label: 'ไม่ใส่ลายน้ำ', desc: 'ส่งออกภาพสะอาด 1920×1080 ไม่มีลายน้ำ' },
+];
+
+export default function RenderToneView() {
+  const [selectedId, setSelectedId] = useState('mist');
+  const [stories, setStories] = useState(1); // 1 = 6 views, 2 = 7 views (adds upper floor cutaway)
+  const [watermark, setWatermark] = useState('nitiphan_ud');
+  const [projectName, setProjectName] = useState('');
+  const [extraNote, setExtraNote] = useState('');
+  const [includeCar, setIncludeCar] = useState(false);
+  const [includePeople, setIncludePeople] = useState(false);
+  const [copiedKey, setCopiedKey] = useState('');
+  const [toast, setToast] = useState('');
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const selectedTone = useMemo(
+    () => TONE_PRESETS.find((t) => t.id === selectedId) || TONE_PRESETS[0],
+    [selectedId]
+  );
+
+  const showToast = (msg, key = '') => {
+    setToast(msg);
+    if (key) setCopiedKey(key);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToast('');
+      setCopiedKey('');
+    }, 2200);
+  };
+
+  const copyText = (text, label, key = '') => {
+    navigator.clipboard.writeText(text);
+    showToast(`คัดลอก "${label}" เรียบร้อย — วางสั่งงานในแชท AI ได้เลย`, key);
+  };
+
+  // คำสั่งสั้น (One-Shot)
+  const shortCommand = useMemo(() => {
+    const parts = [selectedTone.shortcut];
+    if (projectName.trim()) parts.push(`โปรเจกต์ ${projectName.trim()}`);
+    if (stories === 2) parts.push('บ้าน 2 ชั้น (เพิ่มแปลนชั้นบนด้วย 7 มุม)');
+    if (watermark === 'none') parts.push('ไม่ใส่ลายน้ำ');
+    else if (watermark !== 'nitiphan_ud') parts.push(`ลายน้ำ ${watermark}`);
+    if (includeCar) parts.push('มีรถจอดหน้าบ้าน');
+    if (includePeople) parts.push('มีคนพักผ่อนในบ้าน/สวน');
+    if (extraNote.trim()) parts.push(extraNote.trim());
+    return parts.join(' ');
+  }, [selectedTone, projectName, stories, watermark, includeCar, includePeople, extraNote]);
+
+  // คำสั่งเต็มแบบละเอียด (Full Spec Prompt)
+  const fullCommand = useMemo(() => {
+    const viewSpec =
+      stories === 2
+        ? 'บ้าน 2 ชั้น (7 มุมมาตรฐานอัตโนมัติ: 01 หน้าตรง + 02 เฉียงหน้า + 03 มุมสูงหน้า + 04 แปลนตัด 3 มิติชั้นล่าง + 05 แปลนตัด 3 มิติชั้นบน + 06 ภายในรับแขก + 07 ภายในห้องนอนใหญ่)'
+        : 'บ้าน 1 ชั้น (6 มุมมาตรฐาน: 01 หน้าตรง + 02 เฉียงหน้า + 03 มุมสูงหน้า + 04 แปลนตัด 3 มิติ + 05 ภายในรับแขก + 06 ภายในห้องนอนใหญ่)';
+    const wmText =
+      watermark === 'none'
+        ? 'ไม่ใส่ลายน้ำ'
+        : `${watermark} (ลายน้ำคู่มาตรฐาน: กลางภาพจาง 30% ขนาด 50% + ขอบกลางล่างชัด 100%)`;
+
+    const lines = [
+      projectName.trim()
+        ? `สร้าง/อัปเดตโปรเจกต์: ${projectName.trim()}`
+        : 'เชื่อมต่อ SketchUp MCP และจัดชุดเรนเดอร์มาตรฐานให้หน่อยครับ',
+      `โทนเรนเดอร์: ${selectedTone.shortcut} (${selectedTone.title})`,
+      `ชุดมุมกล้อง: ${viewSpec}`,
+      `ความคมชัด & ขนาด: ล็อก 1920×1080 px (AutoCAD-safe) + AI 4× GPU Supersampling (Real-ESRGAN x4plus)`,
+      `พื้นหลังรูปแปลนตัด 3 มิติ (${stories === 2 ? '04 ชั้นล่าง และ 05 ชั้นบน' : '04'}): สนามหญ้าสีเขียวธรรมชาติทั้งหมด + ต้นไม้เล็กน้อยแบบโปร่งตา`,
+      `ลายน้ำ: ${wmText}`,
+      `องค์ประกอบเสริม: ${includeCar ? 'มีรถจอดหน้าบ้าน' : 'ไม่มีรถ'} | ${includePeople ? 'มีคนพักผ่อน' : 'ไม่มีคน'} | ผ้าม่านโปร่งสีขาวในหน้าต่างทุกบาน`,
+    ];
+    if (extraNote.trim()) {
+      lines.push(`หมายเหตุเพิ่มเติม: ${extraNote.trim()}`);
+    }
+    return lines.join('\n');
+  }, [selectedTone, stories, watermark, projectName, includeCar, includePeople, extraNote]);
+
+  return (
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-gold-500/40 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+          <span className="text-xs sm:text-sm font-medium">{toast}</span>
+        </div>
+      )}
+
+      {/* Hero Header */}
+      <div className="glass-card p-5 md:p-6 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white border-slate-700/80">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/30 text-gold-300 text-[11px] font-bold tracking-wide">
+              <Sparkles size={13} /> SKETCHUP AI RENDER STUDIO · SHORTCUT PICKER
+            </div>
+            <h2 className="text-xl md:text-2xl font-bold tracking-tight">
+              คลังคีย์ลัดโทนเรนเดอร์ AI <span className="text-gold-400 font-light">เลือกคลิกเดียวพร้อมสั่งงาน</span>
+            </h2>
+            <p className="text-xs md:text-sm text-slate-300 max-w-2xl">
+              คลิกเลือกโทนที่ต้องการแล้วกดคัดลอกคีย์ลัดไปวางในแชท AI ได้ทันที — ระบบล็อกมาตรฐานครบทุกขั้นตอน ทั้งมุมกล้อง 1–2 ชั้น, แปลนตัดพื้นหญ้า, ความคม AI 4× → 1080p และลายน้ำคู่
+            </p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 shrink-0">
+            <div className="bg-white/10 backdrop-blur rounded-xl px-3.5 py-2.5 border border-white/10">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1"><Maximize2 size={11}/> เอาต์พุต CAD</div>
+              <div className="text-sm font-bold text-white mt-0.5">1920 × 1080 px</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur rounded-xl px-3.5 py-2.5 border border-white/10">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1"><Sparkles size={11}/> ความคมชัด</div>
+              <div className="text-sm font-bold text-emerald-300 mt-0.5">AI 4× GPU 5K→1080p</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur rounded-xl px-3.5 py-2.5 border border-white/10">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1"><Layers size={11}/> ชุดมุมกล้อง</div>
+              <div className="text-sm font-bold text-gold-300 mt-0.5">1 ชั้น 6 มุม · 2 ชั้น 7 มุม</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur rounded-xl px-3.5 py-2.5 border border-white/10">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1"><Stamp size={11}/> ลายน้ำคู่</div>
+              <div className="text-sm font-bold text-sky-300 mt-0.5">กลาง 30% + ล่าง 100%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 7 Tone Preset Cards Grid */}
+      <div>
+        <div className="flex items-center justify-between mb-3 px-1">
+          <h3 className="text-sm font-bold text-slate-700 flex items-center gap-2">
+            <Eye size={16} className="text-gold-600" />
+            เลือกโทนแสงและบรรยากาศ (คลิกการ์ดเพื่อเลือก หรือกดปุ่มคัดลอกคีย์ลัดทันที)
+          </h3>
+          <span className="text-xs text-slate-400 font-medium">ทั้งหมด {TONE_PRESETS.length} โทนมาตรฐาน</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {TONE_PRESETS.map((tone) => {
+            const Icon = tone.icon;
+            const isSelected = tone.id === selectedId;
+            const isCopied = copiedKey === `card-${tone.id}`;
+
+            return (
+              <div
+                key={tone.id}
+                onClick={() => setSelectedId(tone.id)}
+                className={`group cursor-pointer rounded-2xl overflow-hidden bg-white transition-all duration-300 flex flex-col border-2 ${
+                  isSelected
+                    ? 'border-gold-500 shadow-[0_12px_35px_rgba(197,160,89,0.22)] -translate-y-1'
+                    : 'border-slate-200/70 hover:border-slate-300 shadow-sm hover:shadow-md hover:-translate-y-0.5'
+                }`}
+              >
+                {/* Visual Thumbnail / Atmospheric Banner */}
+                <div className={`relative h-36 w-full overflow-hidden bg-gradient-to-br ${tone.gradient}`}>
+                  {tone.previewImg ? (
+                    <img
+                      src={tone.previewImg}
+                      alt={tone.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full p-4 flex flex-col justify-between relative">
+                      <div className="absolute inset-0 opacity-20 pointer-events-none flex items-end justify-end pr-3 pb-1">
+                        <Icon size={88} className={tone.darkCardVisual ? 'text-white' : 'text-slate-700'} />
+                      </div>
+                      <div className="flex gap-1.5 relative z-10">
+                        {tone.swatches.map((hex) => (
+                          <span
+                            key={hex}
+                            style={{ backgroundColor: hex }}
+                            className="w-5 h-5 rounded-full border border-white/70 shadow-sm"
+                            title={hex}
+                          />
+                        ))}
+                      </div>
+                      <div className={`relative z-10 text-[11px] font-semibold ${tone.darkCardVisual ? 'text-white/90' : 'text-slate-700'}`}>
+                        {tone.lighting}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Shortcut Badge */}
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                    <span className={`px-3 py-1 rounded-xl text-sm font-extrabold tracking-tight shadow-lg ${tone.badgeClass}`}>
+                      {tone.shortcut}
+                    </span>
+                  </div>
+
+                  {/* Selected Pill */}
+                  {isSelected && (
+                    <div className="absolute top-3 right-3 bg-gold-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-md flex items-center gap-1">
+                      <Check size={12} /> กำลังเลือก
+                    </div>
+                  )}
+
+                  {/* Lighting Strip on Image cards */}
+                  {tone.previewImg && (
+                    <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+                      <span className="bg-slate-900/75 backdrop-blur-sm text-white text-[10px] font-medium px-2.5 py-1 rounded-lg">
+                        {tone.lighting}
+                      </span>
+                      <div className="flex gap-1 bg-white/80 backdrop-blur-sm p-1 rounded-full">
+                        {tone.swatches.map((hex) => (
+                          <span key={hex} style={{ backgroundColor: hex }} className="w-3 h-3 rounded-full border border-white" />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Card Body */}
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h4 className="font-bold text-slate-900 text-sm leading-snug">{tone.title}</h4>
+                        <p className="text-[11px] text-slate-400 font-medium">{tone.subtitle}</p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-2 leading-relaxed">{tone.description}</p>
+                  </div>
+
+                  <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                    <div className={`text-[11px] font-medium px-2.5 py-1.5 rounded-lg border ${tone.accentBg}`}>
+                      เหมาะกับ: {tone.bestFor}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedId(tone.id);
+                        copyText(tone.shortcut, tone.shortcut, `card-${tone.id}`);
+                      }}
+                      className={`w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                        isCopied
+                          ? 'bg-emerald-600 text-white'
+                          : isSelected
+                          ? 'bg-slate-900 hover:bg-slate-800 text-white shadow-sm'
+                          : 'bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white'
+                      }`}
+                    >
+                      {isCopied ? <Check size={14} /> : <Copy size={14} />}
+                      {isCopied ? `คัดลอก ${tone.shortcut} แล้ว!` : `คัดลอก ${tone.shortcut}`}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Interactive One-Shot Command Builder */}
+      <div className="glass-card p-5 md:p-6 border border-slate-200/80">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2.5 rounded-xl bg-slate-900 text-gold-400">
+              <SlidersHorizontal size={18} />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-slate-900">ตัวสร้างคำสั่งเรนเดอร์ด่วน (Command Builder)</h3>
+              <p className="text-xs text-slate-500">เลือกจำนวนชั้น + ลายน้ำ + ออปชันเสริม แล้วกดคัดลอกไปวางในแชทสั่งเรนเดอร์ได้เลย</p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold self-start">
+            โทนที่เลือก: <span className="text-slate-900">{selectedTone.shortcut}</span> ({selectedTone.title})
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left Controls */}
+          <div className="lg:col-span-6 space-y-5">
+            {/* Stories Selection */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-2">1. จำนวนชั้นบ้าน (จัดชุดมุมกล้องอัตโนมัติ)</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setStories(1)}
+                  className={`p-3 rounded-xl border-2 text-left transition-all ${
+                    stories === 1
+                      ? 'border-slate-900 bg-slate-900 text-white shadow-md'
+                      : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 font-bold text-xs">
+                    <Home size={15} className={stories === 1 ? 'text-gold-400' : 'text-slate-400'} />
+                    บ้าน 1 ชั้น (6 มุมมาตรฐาน)
+                  </div>
+                  <div className={`text-[11px] mt-1 ${stories === 1 ? 'text-slate-300' : 'text-slate-500'}`}>
+                    นอก 3 · แปลน 3D (04) · ใน 2
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStories(2)}
+                  className={`p-3 rounded-xl border-2 text-left transition-all ${
+                    stories === 2
+                      ? 'border-slate-900 bg-slate-900 text-white shadow-md'
+                      : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 font-bold text-xs">
+                    <Building2 size={15} className={stories === 2 ? 'text-gold-400' : 'text-slate-400'} />
+                    บ้าน 2 ชั้น (7 มุมมาตรฐาน)
+                  </div>
+                  <div className={`text-[11px] mt-1 ${stories === 2 ? 'text-slate-300' : 'text-slate-500'}`}>
+                    เพิ่ม 04 แปลนชั้นล่าง + 05 แปลนชั้นบน
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            {/* Watermark Selection */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-2">2. ลายน้ำคู่มาตรฐาน (กลาง 30% ขนาด 50% + ขอบกลางล่าง 100%)</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {WATERMARK_OPTIONS.map((wm) => (
+                  <button
+                    key={wm.id}
+                    type="button"
+                    onClick={() => setWatermark(wm.id)}
+                    className={`p-2.5 rounded-xl border text-left transition-all ${
+                      watermark === wm.id
+                        ? 'border-gold-500 bg-amber-50/70 ring-1 ring-gold-400'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-slate-900">{wm.label}</div>
+                    <div className="text-[10px] text-slate-500 mt-0.5 truncate">{wm.desc}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Optional Fields */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">3. ชื่อโปรเจกต์ / ลูกค้า (ไม่บังคับ)</label>
+                <input
+                  type="text"
+                  value={projectName}
+                  onChange={(e) => setProjectName(e.target.value)}
+                  placeholder="เช่น บ้านคุณสมชาย หนองคาย"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-slate-900"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">4. หมายเหตุเพิ่ม (ไม่บังคับ)</label>
+                <input
+                  type="text"
+                  value={extraNote}
+                  onChange={(e) => setExtraNote(e.target.value)}
+                  placeholder="เช่น ผนังขาวครีม หลังคาเทาเข้ม"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-slate-900"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setIncludeCar((v) => !v)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  includeCar
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
+                }`}
+              >
+                {includeCar ? '✓ มีรถจอดหน้าบ้าน' : '+ เพิ่มรถจอดหน้าบ้าน'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIncludePeople((v) => !v)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  includePeople
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
+                }`}
+              >
+                {includePeople ? '✓ มีคนพักผ่อนในบ้าน/สวน' : '+ เพิ่มคนพักผ่อน'}
+              </button>
+            </div>
+          </div>
+
+          {/* Right Live Output */}
+          <div className="lg:col-span-6 flex flex-col gap-4">
+            {/* Short Command Box */}
+            <div className="rounded-2xl bg-slate-900 text-white p-4 border border-slate-700 shadow-lg">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-gold-400">
+                  คำสั่งสั้น (แนะนำ — ก๊อปปี้ส่งแชทได้เลย)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyText(shortCommand, 'คำสั่งสั้น', 'short-cmd')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                    copiedKey === 'short-cmd'
+                      ? 'bg-emerald-500 text-white'
+                      : 'bg-gold-500 hover:bg-gold-400 text-slate-950'
+                  }`}
+                >
+                  {copiedKey === 'short-cmd' ? <Check size={14} /> : <Copy size={14} />}
+                  {copiedKey === 'short-cmd' ? 'คัดลอกแล้ว!' : 'คัดลอกคำสั่งสั้น'}
+                </button>
+              </div>
+              <div className="font-mono text-sm bg-slate-950/70 rounded-xl px-4 py-3 text-emerald-300 border border-slate-800 break-words">
+                {shortCommand}
+              </div>
+            </div>
+
+            {/* Full Spec Prompt Box */}
+            <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200 flex-1 flex flex-col">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  คำสั่งครบชุด (Full Spec Prompt)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyText(fullCommand, 'คำสั่งครบชุด', 'full-cmd')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                    copiedKey === 'full-cmd'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-white hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200'
+                  }`}
+                >
+                  {copiedKey === 'full-cmd' ? <Check size={14} /> : <ClipboardCopy size={14} />}
+                  {copiedKey === 'full-cmd' ? 'คัดลอกแล้ว!' : 'คัดลอกครบชุด'}
+                </button>
+              </div>
+              <pre className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed font-sans bg-white rounded-xl p-3.5 border border-slate-200/80 flex-1">
+                {fullCommand}
+              </pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Permanent Standard Checklist Strip */}
+      <div className="glass-card p-5 border border-slate-200/70">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+          <ShieldCheck size={15} className="text-emerald-600" />
+          มาตรฐานบังคับที่ระบบทำให้เองอัตโนมัติทุกคีย์ลัด
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div className="font-bold text-slate-900 mb-1">1. ผนังตัดแปลนสูง 1.20 ม.</div>
+            <p className="text-slate-600 leading-relaxed">
+              ก๊อปปี้ผนังเดิมมาตัดสูง 1.20 ม. พร้อมปิดสันผนัง ไม่แก้ผนังเดิม บ้าน 2 ชั้นแยก <code className="text-[11px] bg-white px-1 rounded">04 ชั้นล่าง</code> + <code className="text-[11px] bg-white px-1 rounded">05 ชั้นบน</code>
+            </p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div className="font-bold text-slate-900 mb-1">2. พื้นหลังรูปแปลนตัดทุกโทน</div>
+            <p className="text-slate-600 leading-relaxed">
+              รูปแปลน 3 มิติ (04 / 05) ใช้พื้นหลัง <strong>สนามหญ้าสีเขียวทั้งหมด + ต้นไม้เล็กน้อย</strong> เสมอ อ่านผังห้องง่ายชัดเจน
+            </p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div className="font-bold text-slate-900 mb-1">3. ความคม AI 4× → 1920×1080</div>
+            <p className="text-slate-600 leading-relaxed">
+              รัน Real-ESRGAN 4× บน RTX 2080 Ti (5K) แล้วย่อล็อก <strong>1920×1080 px</strong> พอดีเป๊ะ ใส่ใน AutoCAD ได้ไม่เพี้ยน
+            </p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div className="font-bold text-slate-900 mb-1">4. ลายน้ำคู่ & ไฟภายนอกครบ</div>
+            <p className="text-slate-600 leading-relaxed">
+              เช็กไฟกิ่งภายนอก + ดาวน์ไลท์เฉลียงก่อนเรนเดอร์ ปิดท้ายด้วยลายน้ำคู่ <strong>กลาง 30% (ขนาด 50%) + ขอบกลางล่าง 100%</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -2,7 +2,8 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Sparkles, Copy, Check, Layers, Sun, Moon, Trees, Home,
   Building2, Wand2, ShieldCheck, Maximize2, Stamp, ClipboardCopy,
-  CheckCircle2, SlidersHorizontal, Eye, FolderOpen, Camera, Share2, ListChecks
+  CheckCircle2, SlidersHorizontal, Eye, FolderOpen, Camera, Share2, ListChecks,
+  X, RotateCcw, Grid3X3, LayoutGrid, ZoomIn
 } from 'lucide-react';
 
 const BASE = import.meta.env.BASE_URL;
@@ -24,6 +25,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-amber-50 text-amber-800 border-amber-200',
     badgeClass: 'bg-slate-900 text-amber-300',
     swatches: ['#E7E2D8', '#C6A378', '#6B7D5C', '#3C4248'],
+    specs: {
+      sky: 'ฟ้าขาวนวลอมเทา-ฟ้าอ่อนหม่น + หมอกบางระยะไกล',
+      lights: 'ไฟในบ้านสีวอร์มอ่อน 2800K ลอดกระจกพอดีตา',
+      interior: 'แดดเช้าลอดม่านโปร่ง ฝ้าขาวนวลไม่เทาไม่เหลือง',
+    },
     icon: Sun,
   },
   {
@@ -42,6 +48,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     badgeClass: 'bg-emerald-900 text-emerald-200',
     swatches: ['#DDE5E8', '#7FA15A', '#A8794B', '#4B555E'],
+    specs: {
+      sky: 'ฟ้าหมอกเช้า + แนวภูเขาหินปูนและหมอกลอยคลุม',
+      lights: 'ไฟในบ้าน 2800K นุ่มนวลเข้ากับบรรยากาศธรรมชาติ',
+      interior: 'แสงเช้านุ่ม วิวทุ่งนา-ต้นไม้จางหมอกนอกหน้าต่าง',
+    },
     icon: Trees,
   },
   {
@@ -60,6 +71,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-slate-100 text-slate-800 border-slate-300',
     badgeClass: 'bg-slate-800 text-white',
     swatches: ['#E6E9EC', '#B8B2A6', '#6C8460', '#4A5568'],
+    specs: {
+      sky: 'ฟ้าหมอกเช้าโปร่งสบายตา (ไม่มีเสาไฟ/สายไฟ)',
+      lights: 'ไฟเฉลียงและไฟในบ้านอุ่น 2800K กำลังดี',
+      interior: 'แสงเช้าผ่านม่านขาว วิวสวนและโครงการสะอาดตา',
+    },
     icon: Building2,
   },
   {
@@ -78,6 +94,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-teal-50 text-teal-800 border-teal-200',
     badgeClass: 'bg-teal-900 text-teal-200',
     swatches: ['#E0ECE8', '#6B9070', '#B5A894', '#374842'],
+    specs: {
+      sky: 'ฟ้าหมอกเช้า + แนวต้นไม้ธรรมชาติโปร่ง (ไม่มีทุ่งนา/ภูเขา)',
+      lights: 'ไฟกิ่ง ไฟทางเดิน และไฟเฉลียงวอร์ม 2800K ชัดพอดี',
+      interior: 'แสงเช้านุ่ม ฝ้าขาวสะอาด วิวแนวไม้เขียวจางหมอก',
+    },
     icon: Trees,
   },
   {
@@ -96,6 +117,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-sky-50 text-sky-800 border-sky-200',
     badgeClass: 'bg-sky-700 text-white',
     swatches: ['#7AAAF2', '#F4F6F8', '#5E6063', '#528B3A'],
+    specs: {
+      sky: 'ฟ้าสดใสสะอาดตา + เมฆขาวฟูบาง ไม่มีหมอกหม่น',
+      lights: 'ไฟเฉลียงอุ่นอ่อน ๆ 3000K เน้นแสงแดดสายเคลียร์',
+      interior: 'สว่างโปร่ง 5400K ผนัง-ฝ้าขาวสะอาด 100%',
+    },
     icon: Sun,
   },
   {
@@ -114,6 +140,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-blue-50 text-blue-800 border-blue-200',
     badgeClass: 'bg-blue-700 text-white',
     swatches: ['#9EC5F0', '#F7F3EB', '#F5B963', '#475569'],
+    specs: {
+      sky: 'ฟ้าอ่อนใสไร้เมฆ ไล่ขอบฟ้าครีมอุ่นสะอาดตา',
+      lights: 'เปิดไฟครบทุกจุด 2800K–3000K สว่างอบอุ่นคมชัด',
+      interior: 'ไฟในห้องอุ่น 2800K ตัดกับฟ้าเย็นโปร่งนอกหน้าต่าง',
+    },
     icon: Sun,
   },
   {
@@ -133,6 +164,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-indigo-50 text-indigo-800 border-indigo-200',
     badgeClass: 'bg-indigo-950 text-amber-300',
     swatches: ['#1E2A5A', '#3B5284', '#F5B056', '#FFE5B4'],
+    specs: {
+      sky: 'ฟ้าน้ำเงินครามเข้มไล่ขอบฟ้าพีชอ่อน (ไม่มืดดำทึบ)',
+      lights: 'Hero Warm Lights 2700K–3000K ไฟกิ่ง/ฝ้า/สวนครบ',
+      interior: 'สว่างอบอุ่น 2800K ชัดทั้งห้อง ตัดฟ้าครามนอกกระจก',
+    },
     icon: Moon,
   },
   {
@@ -152,6 +188,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-amber-50 text-amber-900 border-amber-300',
     badgeClass: 'bg-gradient-to-r from-slate-900 to-amber-700 text-amber-200',
     swatches: ['#0F172A', '#C5A059', '#E2E8F0', '#38BDF8'],
+    specs: {
+      sky: 'วิเคราะห์อัตโนมัติตามสไตล์บ้าน (บ้านสวน/ปั้นหยา/นอร์ดิก/หรู)',
+      lights: 'ล็อกความสว่างและอุณหภูมิแสงสม่ำเสมอครบทุกมุม',
+      interior: 'ล็อกโทนภายในเข้าชุดกับภายนอกอัตโนมัติ',
+    },
     icon: Wand2,
   },
   {
@@ -170,6 +211,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-amber-50 text-amber-800 border-amber-200',
     badgeClass: 'bg-amber-700 text-white',
     swatches: ['#7FB3D5', '#F5CBA7', '#D48C46', '#4A3B32'],
+    specs: {
+      sky: 'ฟ้าอ่อนไล่ขอบฟ้าครีมทอง-พีชบาง ๆ (ไม่ส้มแสด)',
+      lights: 'ไฟกิ่งและไฟในบ้าน 2800K เปิดเสริมมิติยามเย็น',
+      interior: 'ลำแสงบ่ายสีทองพาดพื้นนุ่ม ๆ ฝ้าขาวสะอาดไม่ส้มจัด',
+    },
     icon: Sun,
   },
   {
@@ -188,6 +234,11 @@ const TONE_PRESETS = [
     accentBg: 'bg-stone-50 text-stone-800 border-stone-200',
     badgeClass: 'bg-stone-800 text-white',
     swatches: ['#DBEAFE', '#FFFFFF', '#D6B892', '#8DA38B'],
+    specs: {
+      sky: 'ฟ้าอ่อนพาสเทลโปร่งสว่าง-ขาวครีม สบายตาแบบญี่ปุ่น',
+      lights: 'แสงธรรมชาติฟุ้งนุ่ม High-Key + ไฟอุ่นอ่อน ๆ',
+      interior: 'โปร่งสว่างคลีน ฝ้า-ผนังขาวสะอาด ลายไม้โอ๊คอ่อนละมุน',
+    },
     icon: Sparkles,
   },
 ];
@@ -302,11 +353,21 @@ const QUICK_MODIFIERS = [
   { id: 'nowires', tag: '+ไร้สายไฟ', label: 'ย้ำไร้เสา/สายไฟ', fullDesc: 'พื้นที่รอบบ้านสะอาดตา ไร้เสาและสายไฟ 100% (+ไร้สายไฟ)' },
 ];
 
+const INTERIOR_TONE_OPTIONS = [
+  { id: 'auto', label: 'ตามโทนภายนอก (อัตโนมัติ)', shortText: '', promptText: 'ล็อกโทนแสงภายในให้กลมกลืนกับโทนภายนอกที่เลือกโดยอัตโนมัติ (ฝ้าขาวสะอาดไม่ติดเทา/เหลือง)' },
+  { id: 'clean_5000k', label: 'ขาวคลีนสว่าง (5000K)', shortText: 'ภายในขาวคลีน 5000K', promptText: 'โทนแสงภายในขาวคลีนสว่างโปร่ง (~5000K) ผนังและฝ้าขาวสะอาดตา เฟอร์นิเจอร์สีตรงจริง' },
+  { id: 'muji_3500k', label: 'มูจิอบอุ่น (3500K)', shortText: 'ภายในมูจิอบอุ่น 3500K', promptText: 'โทนแสงภายในมูจิอบอุ่นละมุน (~3500K) แสงธรรมชาติผ่านม่านลินินขาวคู่ลายไม้โอ๊คอ่อน' },
+  { id: 'luxury_2700k', label: 'หรูหราไฟวอร์ม (2700K)', shortText: 'ภายในหรูไฟวอร์ม 2700K', promptText: 'โทนแสงภายในหรูหราไฟวอร์ม (~2700K) เปิดไฟหลืบฝ้า ดาวน์ไลท์ และโคมไฟตั้งพื้นอบอุ่นพรีเมียม' },
+];
+
 export default function RenderToneView() {
   const [selectedId, setSelectedId] = useState('mist');
+  const [viewMode, setViewMode] = useState('cards'); // 'cards' | 'compare'
+  const [modalTone, setModalTone] = useState(null);
   const [stories, setStories] = useState(1); // 1 = 6 views, 2 = 7 views (adds upper floor cutaway)
   const [roofProfile, setRoofProfile] = useState('auto');
   const [roofColor, setRoofColor] = useState('auto_tone');
+  const [interiorTone, setInteriorTone] = useState('auto');
   const [watermark, setWatermark] = useState('nitiphan_ud');
   const [projectName, setProjectName] = useState('');
   const [projectFolder, setProjectFolder] = useState('');
@@ -344,6 +405,25 @@ export default function RenderToneView() {
     [roofColor]
   );
 
+  const selectedInteriorTone = useMemo(
+    () => INTERIOR_TONE_OPTIONS.find((i) => i.id === interiorTone) || INTERIOR_TONE_OPTIONS[0],
+    [interiorTone]
+  );
+
+  const buildCardShortcut = (shortcut) => {
+    const modTags = QUICK_MODIFIERS.filter((m) => selectedMods.includes(m.id)).map((m) => m.tag);
+    return modTags.length > 0 ? `${shortcut} ${modTags.join(' ')}` : shortcut;
+  };
+
+  const resetAllOptions = () => {
+    setSelectedMods([]);
+    setInteriorTone('auto');
+    setRoofProfile('auto');
+    setRoofColor('auto_tone');
+    setExtraNote('');
+    showToast('ล้างค่าออปชันเสริมกลับเป็นค่าเริ่มต้นแล้ว');
+  };
+
   const showToast = (msg, key = '') => {
     setToast(msg);
     if (key) setCopiedKey(key);
@@ -372,12 +452,15 @@ export default function RenderToneView() {
     }
     if (watermark === 'none') parts.push('ไม่ใส่ลายน้ำ');
     else if (watermark !== 'nitiphan_ud') parts.push(`ลายน้ำ ${watermark}`);
+    if (interiorTone !== 'auto' && selectedInteriorTone.shortText) {
+      parts.push(selectedInteriorTone.shortText);
+    }
     QUICK_MODIFIERS.forEach((m) => {
       if (selectedMods.includes(m.id)) parts.push(m.tag);
     });
     if (extraNote.trim()) parts.push(extraNote.trim());
     return parts.join(' ');
-  }, [selectedTone, projectName, stories, roofProfile, roofColor, selectedRoofProfile, selectedRoofColor, watermark, selectedMods, extraNote]);
+  }, [selectedTone, projectName, stories, roofProfile, roofColor, selectedRoofProfile, selectedRoofColor, interiorTone, selectedInteriorTone, watermark, selectedMods, extraNote]);
 
   // คำสั่งเต็มแบบละเอียด (Full Spec Prompt)
   const fullCommand = useMemo(() => {
@@ -398,6 +481,7 @@ export default function RenderToneView() {
       `ชุดมุมกล้อง: ${viewSpec}`,
       `วัสดุมุงหลังคา (จากครอบหลังคาในโมเดล): ${selectedRoofProfile.promptText}`,
       `สีหลังคาและเชิงชาย: ${selectedRoofColor.promptText}`,
+      `โทนแสงมุมภายใน (${stories === 2 ? '06–07' : '05–06'}): ${selectedInteriorTone.promptText}`,
       `ความคมชัด & ขนาด: ล็อก 1920×1080 px (AutoCAD-safe) + AI 4× GPU Supersampling (Real-ESRGAN x4plus)`,
       `พื้นหลังรูปแปลนตัด 3 มิติ (${stories === 2 ? '04 ชั้นล่าง และ 05 ชั้นบน' : '04'}): สนามหญ้าสีเขียวธรรมชาติทั้งหมด + ต้นไม้เล็กน้อยแบบโปร่งตา`,
       `ลายน้ำ: ${wmText}`,
@@ -413,7 +497,7 @@ export default function RenderToneView() {
       lines.push(`หมายเหตุเพิ่มเติม: ${extraNote.trim()}`);
     }
     return lines.join('\n');
-  }, [selectedTone, stories, selectedRoofProfile, selectedRoofColor, watermark, projectName, selectedMods, extraNote]);
+  }, [selectedTone, stories, selectedRoofProfile, selectedRoofColor, selectedInteriorTone, watermark, projectName, selectedMods, extraNote]);
 
   const watermarkInfo = useMemo(
     () => WATERMARK_OPTIONS.find((w) => w.id === watermark) || WATERMARK_OPTIONS[0],
@@ -551,16 +635,182 @@ export default function RenderToneView() {
         </div>
       </div>
 
-      {/* 7 Tone Preset Cards Grid */}
+      {/* Tone Spec Lightbox Modal */}
+      {modalTone && (
+        <div
+          onClick={() => setModalTone(null)}
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200"
+          >
+            <div className={`relative aspect-video w-full bg-gradient-to-br ${modalTone.gradient}`}>
+              {modalTone.previewImg ? (
+                <img
+                  src={modalTone.previewImg}
+                  alt={modalTone.title}
+                  style={modalTone.previewFilter && modalTone.previewFilter !== 'none' ? { filter: modalTone.previewFilter } : undefined}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-white text-2xl font-bold">
+                  {modalTone.shortcut} · {modalTone.title}
+                </div>
+              )}
+              <div className="absolute top-4 left-4 flex items-center gap-2">
+                <span className={`px-3.5 py-1.5 rounded-xl text-sm font-extrabold shadow-lg ${modalTone.badgeClass}`}>
+                  {modalTone.num}. {modalTone.shortcut}
+                </span>
+                <span className="bg-slate-900/80 backdrop-blur-sm text-white text-xs font-medium px-3 py-1.5 rounded-xl">
+                  {modalTone.lighting}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalTone(null)}
+                className="absolute top-4 right-4 bg-slate-900/80 hover:bg-slate-900 text-white p-2 rounded-full shadow-lg transition-all"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">{modalTone.title}</h3>
+                  <p className="text-xs text-slate-500">{modalTone.subtitle}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cmd = buildCardShortcut(modalTone.shortcut);
+                    setSelectedId(modalTone.id);
+                    copyText(cmd, cmd, `modal-${modalTone.id}`);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm"
+                >
+                  <Copy size={14} /> คัดลอก {buildCardShortcut(modalTone.shortcut)}
+                </button>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{modalTone.description}</p>
+              {modalTone.specs && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div className="text-[11px] font-bold text-slate-900 mb-1">ท้องฟ้า & บรรยากาศ</div>
+                    <div className="text-xs text-slate-600">{modalTone.specs.sky}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div className="text-[11px] font-bold text-slate-900 mb-1">แสงไฟสถาปัตยกรรม</div>
+                    <div className="text-xs text-slate-600">{modalTone.specs.lights}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div className="text-[11px] font-bold text-slate-900 mb-1">ล็อกโทนมุมภายใน (05–06)</div>
+                    <div className="text-xs text-slate-600">{modalTone.specs.interior}</div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tone Preset Cards / Visual Compare Grid */}
       <div>
-        <div className="flex items-center justify-between mb-3 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
           <h3 className="text-sm font-bold text-slate-700 flex items-center gap-2">
             <Eye size={16} className="text-gold-600" />
             เลือกโทนแสงและบรรยากาศ (คลิกการ์ดเพื่อเลือก หรือกดปุ่มคัดลอกคีย์ลัดทันที)
           </h3>
-          <span className="text-xs text-slate-400 font-medium">ทั้งหมด {TONE_PRESETS.length} โทนมาตรฐาน</span>
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-xl bg-slate-200/70 p-1 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setViewMode('cards')}
+                className={`px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all ${
+                  viewMode === 'cards' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <LayoutGrid size={13} /> การ์ดละเอียด
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('compare')}
+                className={`px-3 py-1 rounded-lg flex items-center gap-1.5 transition-all ${
+                  viewMode === 'compare' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Grid3X3 size={13} /> เทียบภาพโทนชิดกัน
+              </button>
+            </div>
+            <span className="text-xs text-slate-400 font-medium hidden sm:inline">ทั้งหมด {TONE_PRESETS.length} โทน</span>
+          </div>
         </div>
 
+        {viewMode === 'compare' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {TONE_PRESETS.filter((t) => t.previewImg).map((tone) => {
+              const isSelected = tone.id === selectedId;
+              const cmd = buildCardShortcut(tone.shortcut);
+              const isCopied = copiedKey === `cmp-${tone.id}`;
+              return (
+                <div
+                  key={tone.id}
+                  onClick={() => setSelectedId(tone.id)}
+                  className={`group cursor-pointer rounded-2xl overflow-hidden bg-slate-900 relative border-2 transition-all ${
+                    isSelected
+                      ? 'border-gold-500 ring-2 ring-gold-400/50 shadow-xl'
+                      : 'border-slate-200 hover:border-slate-400 shadow-sm'
+                  }`}
+                >
+                  <div className="relative aspect-video w-full overflow-hidden">
+                    <img
+                      src={tone.previewImg}
+                      alt={tone.title}
+                      style={tone.previewFilter && tone.previewFilter !== 'none' ? { filter: tone.previewFilter } : undefined}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                      <span className={`px-2.5 py-1 rounded-lg text-xs font-extrabold shadow-md ${tone.badgeClass}`}>
+                        {tone.num}. {tone.shortcut}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setModalTone(tone);
+                      }}
+                      title="ขยายดูภาพและสเปกโทน"
+                      className="absolute top-2.5 right-2.5 bg-slate-900/75 hover:bg-slate-900 text-white p-1.5 rounded-lg backdrop-blur-sm transition-all"
+                    >
+                      <ZoomIn size={14} />
+                    </button>
+                    <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent p-2.5 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white truncate">{tone.title}</div>
+                        <div className="text-[10px] text-slate-300 truncate">{tone.lighting}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedId(tone.id);
+                          copyText(cmd, cmd, `cmp-${tone.id}`);
+                        }}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 flex items-center gap-1 transition-all ${
+                          isCopied ? 'bg-emerald-500 text-white' : 'bg-white/95 hover:bg-gold-400 text-slate-900'
+                        }`}
+                      >
+                        {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                        {isCopied ? 'แล้ว!' : 'คัดลอก'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {TONE_PRESETS.map((tone) => {
             const Icon = tone.icon;
@@ -652,30 +902,47 @@ export default function RenderToneView() {
                     <div className={`text-[11px] font-medium px-2.5 py-1.5 rounded-lg border ${tone.accentBg}`}>
                       เหมาะกับ: {tone.bestFor}
                     </div>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedId(tone.id);
-                        copyText(tone.shortcut, tone.shortcut, `card-${tone.id}`);
-                      }}
-                      className={`w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                        isCopied
-                          ? 'bg-emerald-600 text-white'
-                          : isSelected
-                          ? 'bg-slate-900 hover:bg-slate-800 text-white shadow-sm'
-                          : 'bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white'
-                      }`}
-                    >
-                      {isCopied ? <Check size={14} /> : <Copy size={14} />}
-                      {isCopied ? `คัดลอก ${tone.shortcut} แล้ว!` : `คัดลอก ${tone.shortcut}`}
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const cmd = buildCardShortcut(tone.shortcut);
+                          setSelectedId(tone.id);
+                          copyText(cmd, cmd, `card-${tone.id}`);
+                        }}
+                        className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all truncate ${
+                          isCopied
+                            ? 'bg-emerald-600 text-white'
+                            : isSelected
+                            ? 'bg-slate-900 hover:bg-slate-800 text-white shadow-sm'
+                            : 'bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white'
+                        }`}
+                      >
+                        {isCopied ? <Check size={14} /> : <Copy size={14} />}
+                        <span className="truncate">
+                          {isCopied ? `คัดลอกแล้ว!` : `คัดลอก ${buildCardShortcut(tone.shortcut)}`}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setModalTone(tone);
+                        }}
+                        title="ดูภาพใหญ่และสเปกโทน"
+                        className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all shrink-0"
+                      >
+                        <ZoomIn size={15} />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Interactive One-Shot Command Builder */}
@@ -846,10 +1113,44 @@ export default function RenderToneView() {
               </div>
             </div>
 
+            {/* Interior Tone Override */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-2">
-                6. ออปชันเสริมบรรยากาศ & พร็อพ (คลิกเลือกพ่วงได้หลายอัน)
+                6. โทนแสงมุมภายใน ({stories === 2 ? '06–07' : '05–06'}) <span className="font-normal text-slate-500">(ปรับแยกจากภายนอกได้)</span>
               </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {INTERIOR_TONE_OPTIONS.map((it) => (
+                  <button
+                    key={it.id}
+                    type="button"
+                    onClick={() => setInteriorTone(it.id)}
+                    className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold text-left transition-all ${
+                      interiorTone === it.id
+                        ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
+                        : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
+                    }`}
+                  >
+                    {it.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <label className="block text-xs font-bold text-slate-700">
+                  7. ออปชันเสริมบรรยากาศ & พร็อพ (คลิกเลือกพ่วงได้หลายอัน{selectedMods.length > 0 ? ` · เลือกอยู่ ${selectedMods.length}` : ''})
+                </label>
+                {(selectedMods.length > 0 || interiorTone !== 'auto' || roofProfile !== 'auto' || roofColor !== 'auto_tone' || extraNote.trim()) && (
+                  <button
+                    type="button"
+                    onClick={resetAllOptions}
+                    className="text-[11px] font-bold text-rose-600 hover:text-rose-700 inline-flex items-center gap-1"
+                  >
+                    <RotateCcw size={12} /> ล้างค่าทั้งหมด
+                  </button>
+                )}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {QUICK_MODIFIERS.map((mod) => {
                   const active = selectedMods.includes(mod.id);
